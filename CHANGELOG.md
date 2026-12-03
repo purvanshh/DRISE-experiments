@@ -1,5 +1,43 @@
 # Changelog
 
+## v2.0.0 — upgrade, honest benchmark, hosting
+
+### Fixed
+
+- **Production API never used real layout.** The API called the model with no page image, so 0–1000 boxes were re-normalized against a 224 px placeholder and almost all collapsed to `[1000, 1000, 1000, 1000]`. Box coordinates are now declared explicitly, and single-page documents pass the real page image.
+- **Fine-tuned model's KEY predictions were turned into VALUEs.** `_remap_label` mapped every `B-*` label to `B-VALUE` before checking the native schema, and the `"value"` category made the grouper merge adjacent value spans.
+- **OCR pre-blur erased decimal points and hyphens** (`7.80` → `1.80`, `38.60` → `3860`, dates split). `preprocessing.noise_reduction` now defaults to off.
+- **Every successful `/parse-document` returned 500**: logging `extra={"filename": ...}` collides with a reserved `LogRecord` attribute.
+- **Failed uploads leaked temp directories**: cleanup ran only after a successful response.
+- **McNemar reported identical systems as p = 0** (`statistic=inf`) on newer statsmodels; now the exact binomial test, p = 1 for zero discordant pairs.
+- `load_dotenv()` at import time leaked every `DIE_*` override from `.env` (including an untrained base model) into the process. `.env.example` pointed at that base model.
+- OCR tokens are read line by line (a `(y0, x0)` sort scrambled rows); PaddleOCR lines are split into words.
+- Circular import between `ocr` and `ingestion`; a duplicate full processor pass per document just to recover `word_ids`.
+
+### Changed
+
+- transformers 4.49 → 5.25, torch 2.6 → 2.15, PaddleOCR 2.9 → 3.7 (PP-OCRv5 mobile models), FastAPI 0.115 → 0.165, numpy 1 → 2. The custom safe loader is no longer needed for loading.
+- Model is pulled from the Hugging Face Hub (`purvanshh/drise-layoutlmv3-cord-funsd`) instead of a gitignored local folder.
+- `requirements.txt` is now runtime-only; `requirements-experiments.txt` and `requirements-dev.txt` hold the rest. MLflow is optional.
+- One multi-target `Dockerfile` (API default, `experiments` target) with CPU-only torch and baked-in weights.
+- Lint consolidated on ruff (black, isort, flake8 removed); the codebase is ruff-clean.
+
+### Added
+
+- Optional int8 ONNX backend (`DIE_MODEL__BACKEND=onnx`, 127 MB, −0.004 token F1).
+- `?debug=true` returns labelled tokens with boxes.
+- `scripts/eval_token_baselines.py`, `scripts/export_onnx.py`, heuristic-only and fine-tuned benchmark configs.
+- GitHub Actions CI; Next.js demo in `web/`; Vercel Services deployment (`vercel.json`).
+
+### Removed
+
+- `app/` and `config/settings.py`: unused code with `pickle.loads` on config files and a printed default secret.
+
+### Benchmark (corrected)
+
+- Fine-tuned model + DRISE: 0.623 field F1, 24.4% exact match, 0.143 hallucination (201 docs). Same as `jinhybr` on accuracy (p = 1.0), 21% fewer hallucinations; +18 points exact match over heuristics alone (p < 1e-10).
+- The `0.8576` CORD token F1 below is lower than a constant all-VALUE baseline (0.996) on that split and should not be read as a quality measure.
+
 ## v1.2.0 — fine-tuned CORD checkpoint + safe loader
 
 ### Added

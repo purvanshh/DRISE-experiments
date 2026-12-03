@@ -11,6 +11,9 @@
   [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688.svg)](https://fastapi.tiangolo.com)
   [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+  [![Live demo](https://img.shields.io/badge/demo-drise.vercel.app-0f5257.svg)](https://drise.vercel.app)
+
+  <p><a href="https://drise.vercel.app"><strong>Try it in your browser</strong></a> · <a href="https://huggingface.co/purvanshh/drise-layoutlmv3-cord-funsd">Model on Hugging Face</a> · <a href="#api-reference">API</a></p>
 </div>
 
 ---
@@ -62,7 +65,9 @@ State-of-the-art models today *can* parse almost anything — but **accuracy is 
 - [Reproducibility](#reproducibility)
 - [Project Layout](#project-layout)
 - [Fine-Tuning](#fine-tuning)
-- [The 0.625 → 0.8704 Story](#the-0625--08704-story)
+- [Fine-Tuning Story](#fine-tuning-story)
+- [Deployment](#deployment)
+- [What Changed in 2.0](#what-changed-in-20)
 - [Known Limitations](#known-limitations)
 - [Contact](#contact)
 
@@ -233,6 +238,14 @@ curl -X POST http://localhost:8000/parse-document \
      -F "file=@invoice.pdf"
 ```
 
+Add `?debug=true` to get every OCR word back with its box (0–1000 on page 1), its KEY/VALUE label and its confidence.
+
+### 5. Run the Demo Page (optional)
+
+```bash
+cd web && npm install && npm run dev     # http://localhost:3000, talks to the API on :8000
+```
+
 ---
 
 ## Docker Deployment
@@ -334,30 +347,42 @@ The post-processing layer is what makes DRISE production-ready rather than exper
 
 ## Benchmark Results
 
-### Fine-Tuned Model Benchmark
+### Default Model: End-to-End Field Extraction
 
-The current default extraction model is the **CORD + FUNSD fine-tuned checkpoint** (`Drise Cord Fine-tuned Checkpoint/`). Measured on the cached `katanaml/cord` test split (100 receipts, images rendered from tokens):
+The default model is the CORD + FUNSD fine-tune ([`purvanshh/drise-layoutlmv3-cord-funsd`](https://huggingface.co/purvanshh/drise-layoutlmv3-cord-funsd)). Measured with the full DRISE pipeline on the same 201 annotated documents as the cross-system run below, with a no-model ablation to show what the model itself contributes:
 
-| Metric | Value |
-|---|---:|
-| Token-level F1 (CORD test) | **0.8576** |
-| Precision / Recall | 0.7513 / 0.9989 |
-| Mean non-O confidence | 0.9986 |
-| Validation F1 (Kaggle training run) | **0.8704** |
-| Confidence threshold (sweep-verified) | 0.7 |
+| System | Field F1 | Exact Match | Hallucination | `total_amount` F1 | `line_items` F1 |
+|---|---:|---:|---:|---:|---:|
+| Post-processing heuristics only (no model) | 0.576 | 0.060 | 0.168 | 0.173 | 0.737 |
+| `jinhybr/OCR-LayoutLMv3-Invoice` + DRISE | 0.625 | 0.249 | 0.180 | 0.589 | 0.737 |
+| **Fine-tuned model + DRISE (default)** | **0.623** | **0.244** | **0.143** | 0.558 | 0.737 |
+| Fine-tuned, layout boxes zeroed | 0.620 | 0.249 | 0.154 | 0.528 | 0.737 |
 
-Reproduce it locally:
+Paired exact McNemar tests on per-document exact match:
 
-```bash
-python scripts/benchmark_cord_finetuned.py --split test --batch-size 8
-python scripts/benchmark_cord_finetuned.py --split test --batch-size 8 --tune   # threshold sweep
-```
+- **Model vs no model:** 37 documents better, 0 worse (p < 1e-10). The model is what turns OCR tokens into usable totals.
+- **Fine-tune vs `jinhybr`:** no significant difference (0 vs 1 documents, p = 1.0). The fine-tune's gain is 21% fewer hallucinated fields, not accuracy.
+- **Layout boxes:** zeroing them makes no significant difference (p = 1.0).
+- `line_items` F1 is identical in every row: line items come from the locale-aware recovery heuristics, not the model.
 
-> **Note on entity-level F1:** seqeval entity-level F1 on CORD reads `0.0` — this is a labeling artifact, not a model bug. The model detects KEY spans (`TOTAL`, `TAX`, …) from FUNSD supervision while `katanaml/cord` annotates values only, so every predicted KEY is a false positive and VALUE spans are split by key predictions. Token-level F1 is the honest comparison.
+Reproduce: `python run_experiments.py --config configs/experiments_finetuned.yaml` and `configs/experiments_heuristic_only.yaml`. Results in `experiments/results_finetuned/` and `experiments/results_heuristic_only/`.
+
+### Token-Level F1 on CORD Is Not a Useful Metric Here
+
+Earlier versions of this README quoted `0.8576` token F1 on the `katanaml/cord` test split (and `0.8704` validation F1 from training). That split labels **99.6% of tokens** as entities and has no KEY labels, so a model that learned nothing scores higher:
+
+| System (CORD test, 100 docs, 2,358 tokens) | Token P | Token R | Token F1 | ms/doc (M-series CPU) |
+|---|---:|---:|---:|---:|
+| Baseline: every token VALUE (B then I) | 0.992 | 1.000 | **0.996** | – |
+| Fine-tuned model, PyTorch fp32 | 0.752 | 1.000 | 0.858 | 151 |
+| Fine-tuned model, ONNX fp32 | 0.752 | 1.000 | 0.858 | 172 |
+| Fine-tuned model, ONNX int8 (127 MB) | 0.745 | 1.000 | 0.854 | 161 |
+
+The model's "errors" are words it tags as KEY (`TOTAL`, `CASH`), which this split never labels. Reproduce with `python scripts/eval_token_baselines.py --onnx-dir onnx/` (export first with `python scripts/export_onnx.py`).
 
 ### Cross-System Comparison (published checkpoint)
 
-The cross-system benchmark below compares DRISE against the LLM-only and RAG+LLM baselines, measured with the previously-default published `jinhybr/OCR-LayoutLMv3-Invoice` checkpoint.
+The cross-system benchmark below compares DRISE against the LLM-only and RAG+LLM baselines, measured with the published `jinhybr/OCR-LayoutLMv3-Invoice` checkpoint. The fine-tuned default scores the same on field F1 (see above), so the comparison holds.
 
 ### Test Configuration
 
@@ -404,13 +429,13 @@ The headline gains come from `line_items` (token F1 `+0.148`, and 61 documents n
 
 ## Results Interpretation
 
-DRISE is a **deterministic extraction system with strong structural guarantees**. The earlier `0.625` masked micro-F1 plateau was diagnosed as a **model-capacity problem**: the post-processing stack and ground truth were cleaned and the ablations were flat, so further gains required an in-domain fine-tune. That fine-tune is now done — a CORD + FUNSD LayoutLMv3 reaching **0.8704 validation F1** and **0.8576 token-level F1 on the CORD test split** (see [Fine-Tuned Model Benchmark](#fine-tuned-model-benchmark)). Note that `invoice_number`, `date`, and `vendor` are empty in 85–100% of the DRISE ground truth (CORD receipts rarely print them), so those per-field numbers contribute little signal; the measurable quality lives in `total_amount` and `line_items`.
+DRISE is a **deterministic extraction system with strong structural guarantees**. Field F1 sits at ~`0.62` whichever LayoutLMv3 checkpoint is used: the CORD + FUNSD fine-tune did not move it (see [Default Model](#default-model-end-to-end-field-extraction)), though it did cut hallucinated fields by 21%. The model clearly matters (exact match is 6% without it), but further gains now need better ground truth and a model trained on invoices, not more post-processing. Note that `invoice_number`, `date`, and `vendor` are empty in 85–100% of the DRISE ground truth (CORD receipts rarely print them), so those per-field numbers contribute little signal; the measurable quality lives in `total_amount` and `line_items`.
 
 Three production-relevant advantages are demonstrated:
 
 - **100% schema validity** — every document returns structurally valid JSON.
 - **Deterministic, constraint-governed output** — normalization, recovery, and constraint layers eliminate free-form parsing variance and sharply reduce hallucination risk; the constraint layer can now also repair a missing line-item quantity from the total.
-- **A fine-tuned, in-domain model** — the previous ablations showed layout and constraint toggles changed extraction on ~half of documents but left aggregate F1 essentially unchanged (`+0.0002` and `+0.0006`), confirming the remaining gap was a model-capacity problem, not a post-processing one. The CORD + FUNSD fine-tune closes that gap at the token level.
+- **A measurable model contribution** — against a heuristics-only run the model adds +18 points of document exact match (37 vs 0 discordant documents, p < 1e-10), while layout and constraint toggles leave aggregate F1 unchanged.
 
 The hallucination number also needs careful interpretation. The automatic metric reports a `0.1800` macro document-mean rate, but the calibration sample is dominated by OCR normalization mismatches (decimal/thousands-separator formatting) rather than fabricated entities; the figure also rises when the pipeline keeps more structured line items (each extracted value is grounded against the OCR source). Manual spot-checks suggest the true fabrication rate is materially lower, likely below `2%`, so the figure is better treated as a **metric calibration issue** than as a pure hallucination rate.
 
@@ -425,7 +450,7 @@ The hallucination number also needs careful interpretation. The automatic metric
 
 ### Statistical Significance
 
-All pairwise comparisons use McNemar's exact test on document-level exact-match outcomes from the cross-system run:
+All pairwise comparisons use McNemar's test on document-level exact-match outcomes from the cross-system run (the harness now uses the exact binomial form and reports p = 1 when two systems agree on every document; earlier versions returned p = 0 in that case):
 
 | Comparison | p-value | Significant |
 |---|---:|---:|
@@ -460,7 +485,7 @@ Two controlled ablations isolate the contribution of individual DRISE components
 ### Interpretation
 
 - **The pipeline is saturated.** Removing layout features or constraint application now changes extraction on a large share of documents (108/201 and 3/201 respectively) but leaves aggregate field F1 and document exact-match essentially unchanged. This confirms the post-processing stack is no longer the binding constraint.
-- **The model was the remaining bottleneck — now fine-tuned.** With the pipeline improvements and the FUNSD ground-truth cleanup locked in, masked field F1 sat at `0.6247` against the published `jinhybr/OCR-LayoutLMv3-Invoice` checkpoint. The diagnosis — a model-capacity gap rather than a post-processing one — led to the CORD + FUNSD fine-tune (validation F1 `0.8704`, CORD test token F1 `0.8576`), documented in the [Fine-Tuning](#fine-tuning) section and the [`KAGGLE_TRAINING_CHRONICLE.md`](KAGGLE_TRAINING_CHRONICLE.md).
+- **A better receipt model did not raise field F1.** The CORD + FUNSD fine-tune scores `0.623` against `0.625` for the published checkpoint. The benchmark's measurable fields (`total_amount`, `line_items`) are bounded by OCR quality, ground truth and the recovery heuristics; an invoice-domain model and cleaner FUNSD labels are the next levers.
 - **Constraints act as a diagnostic guardrail** — disabling them does not change scored extraction fields on this dataset, but collapses the `constraint_flag_rate` from `0.99` to `0.00`. The constraint layer is surfacing inconsistencies rather than repairing extractions. This is intentional: downstream consumers often need to decide how to handle a mismatch, so the system flags discrepancies instead of silently rewriting potentially meaningful values.
 - The exact-match signal is still too sparse to distinguish DRISE from its ablations at the document level (`p ≈ 0.48–1.0`), so the ablation analysis relies primarily on field-level metrics.
 
@@ -620,34 +645,21 @@ CORD annotates receipt *values* but not the printed field names, so a CORD-only 
 
 Training configuration (learning rate, epochs, warmup, gradient accumulation, batch size, `--device`) is managed through `configs/config.yaml` under the `training` section and the CLI. Checkpoints now persist the processor alongside the model so fine-tuned checkpoints load end to end. For realistic training throughput, use a CUDA device (`--device cuda`).
 
-### Fine-Tuned CORD Checkpoint (`Drise Cord Fine-tuned Checkpoint/`)
+### Fine-Tuned CORD + FUNSD Checkpoint
 
-The pipeline can run on a locally fine-tuned CORD checkpoint (5-class BIO scheme: `O`, `B-KEY`, `I-KEY`, `B-VALUE`, `I-VALUE`) instead of the published `jinhybr/OCR-LayoutLMv3-Invoice` model. The checkpoint was trained with FUNSD KEY supervision mixed into CORD (`--include-funsd`, 15 epochs, lr `5e-5`, batch 4, grad-accum 2).
-
-**Loading is safe by default.** Checkpoints saved with transformers 5.x may only ship `processor_config.json` (no `preprocessor_config.json`), which older transformers versions reject with `AutoProcessor.from_pretrained`. Use the project's safe loader instead:
+The default model (5-class BIO: `O`, `B-KEY`, `I-KEY`, `B-VALUE`, `I-VALUE`; trained with `--include-funsd`, 15 epochs, lr `5e-5`, batch 4, grad-accum 2) lives on the Hugging Face Hub and loads natively with transformers 5:
 
 ```python
-from inference_cord_finetuned import load_model, predict_receipt, set_global_threshold
+from transformers import LayoutLMv3ForTokenClassification, LayoutLMv3Processor
 
-model, processor, device = load_model("Drise Cord Fine-tuned Checkpoint/")
-set_global_threshold(0.7)  # optional; runtime-adjustable confidence threshold
-
-result = predict_receipt(image, words, boxes, model=model, processor=processor, device=device)
-print(result["key_value_pairs"])  # KEY -> VALUE pairs + locale-parsed numeric values
+repo = "purvanshh/drise-layoutlmv3-cord-funsd"
+processor = LayoutLMv3Processor.from_pretrained(repo, apply_ocr=False)
+model = LayoutLMv3ForTokenClassification.from_pretrained(repo)
 ```
 
-The loader falls back to the base `microsoft/layoutlmv3-base` processor when the local checkpoint lacks `preprocessor_config.json`, so inference never hard-crashes on the file layout. The production `LayoutLMv3InferenceService` uses the same logic automatically (set `model.checkpoint_path` in `configs/config.yaml`).
+To run a local checkpoint instead, set `DIE_MODEL__CHECKPOINT_PATH=/path/to/checkpoint`. To use the int8 ONNX export (`onnx/model_int8.onnx` in the same repo), set `DIE_MODEL__BACKEND=onnx`.
 
-Benchmark the checkpoint on the CORD test split (token-level, comparable to the Kaggle `0.868` token-F1 figure):
-
-```bash
-python scripts/benchmark_cord_finetuned.py --split test --batch-size 8
-python scripts/benchmark_cord_finetuned.py --split test --batch-size 8 --tune   # threshold sweep
-```
-
-Results: **0.8576 token-level F1** (P 0.7513 / R 0.9989), mean non-O confidence 0.9986. See the [Fine-Tuned Model Benchmark](#fine-tuned-model-benchmark) section for the full table.
-
-## The 0.625 → 0.8704 Story
+## Fine-Tuning Story
 
 ### Why I fine-tuned
 
@@ -663,22 +675,53 @@ The fine-tuning harness silently produced `val_f1 = 0.0000` for every epoch whil
 
 ### Results
 
-| Metric | Value |
-|---|---:|
-| Fine-tuned validation F1 (15 epochs) | **0.8704** |
-| Token-level F1 on CORD test | **0.8576** |
-| Precision / Recall (CORD test) | 0.7513 / 0.9989 |
-| Mean non-O confidence | 0.9986 |
-| Confidence threshold (sweep-verified) | 0.7 |
+Training reported `0.8704` validation token F1. On the CORD test split a constant "everything is a VALUE" baseline scores higher than the model (0.996 vs 0.858), so token F1 is not evidence of quality here (see [Token-Level F1 on CORD](#token-level-f1-on-cord-is-not-a-useful-metric-here)). Measured end to end, the fine-tune matches the published checkpoint on field F1 and cuts hallucinated fields by 21%.
 
 The full debugging chronicle — every red herring, the parser bug in detail, the successful training run, checkpoint download/integration issues, and step-by-step reproduction — is documented in **[`KAGGLE_TRAINING_CHRONICLE.md`](KAGGLE_TRAINING_CHRONICLE.md)**.
+
+## Deployment
+
+The live demo, **[drise.vercel.app](https://drise.vercel.app)**, runs as one Vercel project using [Vercel Services](https://vercel.com/docs/services) (beta):
+
+| Service | Root | What it is |
+|---|---|---|
+| `web` | `web/` | Next.js. It serves the landing page and two route handlers (`/api/parse`, `/api/health`) that forward to `api` over a private service binding (`DRISE_API_URL`) |
+| `api` | `.` | The FastAPI container built from the root `Dockerfile` (model and OCR weights baked in). Private: no public route reaches it |
+
+The landing page is a static file, `web/public/index.html`, built on a small design kit copied into `web/public/assets` (CSS tokens, the hover layer, the pipeline diagram). The live parser on it is plain JavaScript (`web/public/drise-app.js`): pick a sample or drop in a file and it shows each word boxed as a label or a value, the fields, line items, failed checks and the raw JSON. The two sample documents are synthetic and open on results saved from the live API (`web/public/samples/*.json`), so the page has something to show while the server wakes; "Parse again" sends them for real. `next.config.ts` rewrites `/` to that file. `next start` only serves what was in `public/` at build time, so rebuild after adding a file there.
+
+```bash
+vercel link --project drise
+vercel env add PORT --value 7860 -e production -e preview
+vercel env add DIE_MODEL__BACKEND --value onnx -e production -e preview   # fits the 2 GB Hobby instance
+vercel deploy --prod
+```
+
+The container scales to zero after 5 idle minutes, so the first request after a quiet spell waits for a cold start (model load). Vercel caps request bodies at 4.5 MB, so the UI accepts files up to 4 MB.
+
+The model weights are hosted on the Hugging Face Hub. `scripts/deploy_space.sh` deploys the same image as a Hugging Face Docker Space instead (requires an HF PRO account).
+
+## What Changed in 2.0
+
+The full list is in [`CHANGELOG.md`](CHANGELOG.md). The ones that change results:
+
+- **The API never used real layout before 2.0.** It called the model without the page image, and its already-normalized boxes were scaled again against a 224 px placeholder, so almost every box became `[1000, 1000, 1000, 1000]`. Single-page documents now pass the real page image and boxes are mapped once.
+- **The fine-tuned model's KEY labels were being turned into VALUEs** before entity grouping, which broke key-to-value pairing.
+- **A median blur before OCR erased decimal points and hyphens** (`7.80` read as `1.80`, `38.60` as `3860`). It is now off by default; on the sample invoice and receipt OCR is exact without it.
+- **Every successful `/parse-document` call returned 500** because a log line used the reserved `filename` key.
+- **The benchmark numbers in this README were corrected:** token F1 on CORD is beaten by a constant baseline, and the fine-tune matches the published checkpoint on field F1 while inventing 21% fewer fields.
+- **Upgrades:** transformers 5, torch 2.15, PaddleOCR 3 (word-level boxes, PP-OCRv5 mobile models), FastAPI 0.165, an optional int8 ONNX backend, CI, and the model on the Hugging Face Hub instead of a gitignored folder.
 
 ## Known Limitations
 
 | Limitation | Detail |
 |---|---|
 | **OCR ceiling** | Severely degraded scans (heavy noise, sub-100 DPI, mixed orientation) produce low-confidence tokens that downstream models cannot reliably recover |
-| **Domain generalization** | Defaults to the fine-tuned `Drise Cord Fine-tuned Checkpoint/` (CORD receipts + FUNSD forms); performance on out-of-distribution document types will degrade without targeted fine-tuning (swap via `model.checkpoint_path` in `configs/config.yaml`) |
+| **Domain generalization** | The default model is trained on CORD receipts + FUNSD forms; invoices are out of domain. Swap models via `DIE_MODEL__LAYOUTLMV3_MODEL_NAME` or `DIE_MODEL__CHECKPOINT_PATH` |
+| **Evaluation** | Token F1 on `katanaml/cord` cannot separate a good model from a constant baseline; use the field-level benchmark. The 201-document set has `invoice_number`/`date`/`vendor` empty in 85–100% of documents |
+| **Multi-page layout** | All pages share one 512-token model pass, and only single-page documents get the page image for LayoutLMv3's visual features |
+| **Line items on receipts** | Tax and payment lines can be read as items (the demo's coffee receipt reads its VAT and card lines as items, 47.12 against a printed 25.56). The total check flags it; nothing is corrected automatically |
+| **Demo speed** | The hosted demo runs on one CPU: about 10 to 12 seconds a page, and up to a minute after five idle minutes while the models load |
 | **Ground-truth quality ceiling** | FUNSD forms were force-fit into the invoice schema during dataset conversion, producing unreliable `total_amount`/`vendor` labels (years, card numbers); CORD conversions emit duplicate empty-description line items. The annotation loader normalizes the CORD artifacts, but the FUNSD labels should be regenerated for a fair score |
 | **Multi-page joining** | Pages are processed independently — cross-page field references (e.g., total on page 2 referencing items on page 1) are not currently resolved (conflicts are detected and warned) |
 | **Table structure** | Table cells are extracted, but row/column/span relationships are not reconstructed in the output schema |
