@@ -47,7 +47,10 @@ async def parse_document(
     metadata["request_id"] = get_request_id(request)
     logger.info(
         "document_parsed",
-        extra={"request_id": metadata["request_id"], "filename": staged_upload.filename},
+        extra={"request_id": metadata["request_id"], "upload_filename": staged_upload.filename},
+    )
+    return ParseDocumentResponse(
+        document=document, metadata=metadata, debug=_debug_tokens(debug_info) if debug else None
     )
     return ParseDocumentResponse(document=document, metadata=metadata)
 
@@ -74,6 +77,6 @@ async def parse_batch(
         items.append(ParseDocumentResponse(document=document, metadata=metadata))
         logger.info(
             "batch_document_parsed",
-            extra={"request_id": request_id, "filename": upload_file.filename or metadata["filename"]},
+            extra={"request_id": request_id, "upload_filename": upload_file.filename or metadata["filename"]},
         )
     return BatchParseResponse(items=items)
