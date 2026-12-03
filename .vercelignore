@@ -1,0 +1,16 @@
+.venv/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+Drise Cord Fine-tuned Checkpoint/
+drise-code.zip
+*.ipynb
+*.pdf
+*.log
+data/raw/
+data/processed/
+data/annotations/
+experiments/
+web/node_modules/
+web/.next/
+web/.taste-skill/

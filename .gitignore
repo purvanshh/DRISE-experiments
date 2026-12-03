@@ -145,3 +145,14 @@ docker/volumes/
 *.bak
 *.tmp
 *.temp
+.vercel
+.env*
+!.env.example
+
+# design-kit checker output (Chrome profiles, screenshots); the deal history and waivers stay
+web/.taste-skill/chrome-*/
+web/.taste-skill/shots/
+web/.taste-skill/consistency.txt
+web/.taste-skill/gate/
+web/.taste-skill/build.done.json
+web/.taste-skill/gate.json
