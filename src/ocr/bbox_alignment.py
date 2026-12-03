@@ -40,8 +40,30 @@ def align_tokens_with_boxes(tokens: list[dict[str, Any]], image_size: tuple[int,
             }
         )
 
-    aligned.sort(key=lambda item: (item["bbox"][1], item["bbox"][0], -item["confidence"]))
-    return _deduplicate_overlaps(aligned)
+    return _deduplicate_overlaps(_reading_order(aligned))
+
+
+def _reading_order(tokens: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Sort tokens line by line, left to right.
+
+    A plain (y0, x0) sort scrambles a row whenever its words' tops differ by a
+    pixel ("2 x 3.90" before "Flat White"). Tokens whose vertical centres lie
+    within half a line height of the current line's centre join that line.
+    """
+    if not tokens:
+        return []
+    heights = sorted(max(1, t["bbox"][3] - t["bbox"][1]) for t in tokens)
+    tolerance = heights[len(heights) // 2] / 2
+    lines: list[list[dict[str, Any]]] = []
+    line_centre = None
+    for token in sorted(tokens, key=lambda t: (t["bbox"][1] + t["bbox"][3]) / 2):
+        centre = (token["bbox"][1] + token["bbox"][3]) / 2
+        if line_centre is None or abs(centre - line_centre) > tolerance:
+            lines.append([token])
+        else:
+            lines[-1].append(token)
+        line_centre = sum((t["bbox"][1] + t["bbox"][3]) / 2 for t in lines[-1]) / len(lines[-1])
+    return [t for line in lines for t in sorted(line, key=lambda t: (t["bbox"][0], -t["confidence"]))]
 
 
 def _deduplicate_overlaps(tokens: list[dict[str, Any]], iou_threshold: float = 0.85) -> list[dict[str, Any]]:

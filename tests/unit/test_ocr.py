@@ -105,3 +105,18 @@ def test_batch_ocr_uses_single_image_extraction():
 
     assert len(batch_tokens) == 2
     assert all(page_tokens[0]["text"] == "Invoice" for page_tokens in batch_tokens)
+
+
+def test_alignment_keeps_reading_order_within_a_line():
+    from ocr.bbox_alignment import align_tokens_with_boxes
+
+    tokens = [
+        {"text": "Flat", "bbox": [40, 232, 90, 252], "confidence": 0.99},
+        {"text": "7.80", "bbox": [520, 230, 580, 250], "confidence": 0.99},
+        {"text": "White", "bbox": [100, 233, 180, 253], "confidence": 0.99},
+        {"text": "TOTAL", "bbox": [40, 480, 130, 505], "confidence": 0.99},
+    ]
+
+    ordered = [t["text"] for t in align_tokens_with_boxes(tokens, (620, 980))]
+
+    assert ordered == ["Flat", "White", "7.80", "TOTAL"]
