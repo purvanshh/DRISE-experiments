@@ -42,7 +42,7 @@ def test_predict_text_only_uses_real_model_without_layout(settings):
     calls: list[bool] = []
 
     class StubInferenceService:
-        def predict(self, ocr_result, page_image=None, use_layout=True):
+        def predict(self, ocr_result, page_image=None, use_layout=True, boxes_normalized=False):
             _ = ocr_result, page_image
             calls.append(use_layout)
             return SimpleNamespace(labels=["B-VALUE"], confidences=[0.91])
@@ -61,3 +61,20 @@ def test_predict_text_only_uses_real_model_without_layout(settings):
 
     assert calls == [False]
     assert predictions == [{"text": "INV-1023", "label": "B-VALUE", "confidence": 0.91}]
+
+
+def test_native_kv_labels_pass_through_unchanged():
+    """Regression: the fine-tuned checkpoint's B-KEY/I-KEY must not become VALUE."""
+    from document_intelligence_engine.multimodal.layoutlmv3 import LayoutLMv3InferenceService as svc
+
+    for label in ("O", "B-KEY", "I-KEY", "B-VALUE", "I-VALUE"):
+        assert svc._remap_label(label) == label
+        assert svc._semantic_category(label) == ""
+
+
+def test_third_party_receipt_labels_still_remapped():
+    from document_intelligence_engine.multimodal.layoutlmv3 import LayoutLMv3InferenceService as svc
+
+    assert svc._remap_label("B-MENU.NM") == "B-VALUE"
+    assert svc._remap_label("Total_key") == "B-KEY"
+    assert svc._semantic_category("Prod_item_value") == "prod_item"

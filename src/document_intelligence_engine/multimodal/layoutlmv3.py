@@ -14,7 +14,7 @@ from document_intelligence_engine.core.config import get_settings
 from document_intelligence_engine.core.errors import ModelInferenceError
 from document_intelligence_engine.core.logging import get_logger
 from document_intelligence_engine.domain.contracts import ModelPrediction, OCRResult
-from document_intelligence_engine.multimodal.cord_dataset import ID2LABEL, LABEL2ID, NUM_LABELS
+from document_intelligence_engine.multimodal.labels import ID2LABEL, LABEL2ID
 
 logger = get_logger(__name__)
 INVOICE_MODEL_NAME = "jinhybr/OCR-LayoutLMv3-Invoice"
@@ -288,6 +288,11 @@ class LayoutLMv3InferenceService:
         if not label:
             return ""
         cleaned = label.strip()
+        # The project's own BIO schema (KEY/VALUE) carries no semantic
+        # category. Returning one here ("key"/"value") would make the grouper
+        # merge every adjacent VALUE token into a single span.
+        if cleaned in LABEL2ID:
+            return ""
         if cleaned in {"O", "Ignore", "Others", "ignore", "others"}:
             return ""
         cleaned = re.sub(r"^(B|I)-", "", cleaned, flags=re.IGNORECASE)
@@ -302,6 +307,11 @@ class LayoutLMv3InferenceService:
         """Map third-party receipt labels back into the project's BIO schema."""
         if label == "O":
             return "O"
+        # Native 5-class schema (the fine-tuned DRISE checkpoint): pass through
+        # unchanged. This must run before the generic B-/I- remap below, which
+        # would otherwise turn every predicted KEY into a VALUE.
+        if label in LABEL2ID:
+            return label
         if label.startswith("B-"):
             return "B-VALUE"
         if label.startswith("I-"):
@@ -313,6 +323,4 @@ class LayoutLMv3InferenceService:
             return "B-KEY"
         if normalized.endswith("_value") or normalized.endswith(".value"):
             return "B-VALUE"
-        if len(ID2LABEL) == NUM_LABELS and label in LABEL2ID:
-            return label
         return "O"
