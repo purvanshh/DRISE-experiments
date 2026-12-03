@@ -26,13 +26,15 @@ from PIL import Image, ImageFont
 from torch.utils.data import DataLoader
 from transformers import LayoutLMv3Processor
 
+from document_intelligence_engine.multimodal.labels import (  # noqa: F401  (re-exported)
+    ID2LABEL,
+    LABEL2ID,
+    LABEL_LIST,
+    NUM_LABELS,
+)
+
 logger = logging.getLogger(__name__)
 
-# Project BIO label scheme consumed by postprocessing.entity_grouping
-LABEL_LIST = ["O", "B-KEY", "I-KEY", "B-VALUE", "I-VALUE"]
-LABEL2ID = {label: idx for idx, label in enumerate(LABEL_LIST)}
-ID2LABEL = {idx: label for idx, label in enumerate(LABEL_LIST)}
-NUM_LABELS = len(LABEL_LIST)
 
 # CORD categories that represent field *names* (keys). CORD v2 annotates the
 # values associated with each category, and also marks a small number of
