@@ -1,0 +1,4 @@
+[
+  { "check": "no-visual", "target": "section#try", "reason": "The section holds the live parser itself: an app window with buttons, tabs, a file input and the document preview. It covers most of the section but is interactive, so it cannot be role=img and the checker's visual selectors miss it." },
+  { "check": "cut-text", "target": "span.dg-cap__l", "reason": "The kit's diagram sets node captions under their tiles at narrow widths; the caption runs wider than the tile box but is fully visible, never clipped." }
+]

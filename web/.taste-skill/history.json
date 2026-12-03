@@ -1,0 +1,20 @@
+{
+  "palettes": [
+    "swap-pastels"
+  ],
+  "types": [
+    "familjen"
+  ],
+  "dealt": [
+    "familjen",
+    "funnel",
+    "gabarito"
+  ],
+  "moments": [
+    {
+      "id": "liquid-type",
+      "at": "2026-12-02T15:05:55.185Z",
+      "seed": "488d5deb"
+    }
+  ]
+}
