@@ -1,0 +1,21 @@
+# Benchmarks, baselines, training and ONNX export.
+-r requirements.txt
+
+accelerate==1.16.0
+datasets==5.2.0
+seqeval==1.2.2
+onnx==1.23.2
+openai==3.62.2
+tiktoken==0.14.0
+json-repair==0.64.10
+jsonschema==4.26.0
+sentence-transformers==6.3.0
+scikit-learn==1.9.1
+statsmodels==0.15.0
+pandas==3.1.2
+matplotlib==3.11.2
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+pytesseract==0.3.13
+psutil==7.2.2
+# mlflow  # optional: enable evaluation.tracking in configs/config.yaml
