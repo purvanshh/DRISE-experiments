@@ -82,7 +82,9 @@ preprocessing:
   resize_max_width: 1600
   resize_max_height: 1600
   normalize_pixels: true
-  noise_reduction: true
+  # Off: a 3x3 median blur before OCR erased decimal points and hyphens
+  # ("7.80" -> "1.80", "38.60" -> "38 60"). PaddleOCR handles noise itself.
+  noise_reduction: false
   deskew: false
   median_blur_kernel_size: 3
 
