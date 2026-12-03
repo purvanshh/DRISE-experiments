@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from document_intelligence_engine.llm.client import LLMClient
-from document_intelligence_engine.llm.client import _extract_json_candidate
+from document_intelligence_engine.llm.client import LLMClient, _extract_json_candidate
 from document_intelligence_engine.pipelines.llm_only import LLMOnlyPipeline
 
 

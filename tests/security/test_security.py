@@ -7,7 +7,6 @@ import pytest
 
 from api.schemas import ErrorResponse, ParseDocumentResponse
 
-
 pytestmark = pytest.mark.asyncio
 
 

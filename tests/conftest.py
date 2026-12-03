@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import api.main as api_main
 import pytest
 import pytest_asyncio
 from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient
 
+import api.main as api_main
 from api.dependencies import RuntimeState
 from api.main import create_app
 from api.middleware import RateLimitMiddleware
@@ -16,7 +16,6 @@ from document_intelligence_engine.services.document_parser import DocumentParser
 from document_intelligence_engine.services.model_runtime import LayoutAwareModelService
 from ocr.ocr_engine import OCREngine
 from tests.fakes import FakeOCREngine
-
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 

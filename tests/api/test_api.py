@@ -5,7 +5,6 @@ import pytest
 from api.schemas import ErrorResponse, HealthResponse, ParseDocumentResponse
 from tests.assertions import assert_document_schema
 
-
 pytestmark = pytest.mark.asyncio
 
 

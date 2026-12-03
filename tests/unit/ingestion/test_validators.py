@@ -3,8 +3,8 @@ from __future__ import annotations
 import asyncio
 from io import BytesIO
 
-from PIL import Image
 import pytest
+from PIL import Image
 
 from document_intelligence_engine.core.errors import InvalidInputError
 from document_intelligence_engine.ingestion.validators import sanitize_filename, validate_upload

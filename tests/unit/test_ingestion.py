@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from PIL import Image
 import pytest
+from PIL import Image
 
 from ingestion.exceptions import InvalidFileError, PDFLoadingError
 from ingestion.file_validator import validate_file

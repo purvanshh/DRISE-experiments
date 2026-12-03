@@ -8,7 +8,6 @@ import pytest
 from api.schemas import ParseDocumentResponse
 from document_intelligence_engine.testing import run_concurrent_requests, write_json_report
 
-
 pytestmark = pytest.mark.asyncio
 
 

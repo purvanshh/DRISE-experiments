@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
 from document_intelligence_engine.multimodal.cord_dataset import (
     LABEL2ID,
     LABEL_LIST,

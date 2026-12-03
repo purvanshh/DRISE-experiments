@@ -2,17 +2,16 @@ from __future__ import annotations
 
 import logging
 
-import api.main as api_main
 import pytest
 from asgi_lifespan import LifespanManager
 from httpx import ASGITransport, AsyncClient
 
+import api.main as api_main
 from api.dependencies import RuntimeState
 from api.main import create_app
 from api.schemas import ErrorResponse, HealthResponse
 from document_intelligence_engine.services.model_runtime import ModelRuntimeError
 from ingestion.exceptions import OCRExecutionError
-
 
 pytestmark = pytest.mark.asyncio
 
