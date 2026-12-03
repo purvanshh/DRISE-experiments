@@ -8,7 +8,11 @@ from pathlib import Path
 
 import httpx
 
-from document_intelligence_engine.testing import ResourceMonitor, run_concurrent_requests, write_json_report
+from document_intelligence_engine.testing import (
+    ResourceMonitor,
+    run_concurrent_requests,
+    write_json_report,
+)
 
 
 def main() -> int:

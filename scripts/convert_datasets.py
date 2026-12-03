@@ -7,13 +7,13 @@ import random
 import re
 import shutil
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from datasets import Dataset, DatasetDict, load_dataset
 from PIL import Image, ImageDraw, ImageFont
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ANNOTATIONS_DIR = PROJECT_ROOT / "data" / "annotations"

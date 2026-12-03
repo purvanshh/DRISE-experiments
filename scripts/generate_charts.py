@@ -14,7 +14,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-
 DEFAULT_SUMMARY_CSV = "experiments/results/summary.csv"
 DEFAULT_SUMMARY_JSON = "experiments/results/summary.json"
 DEFAULT_OUTPUT_DIR = "experiments/results"

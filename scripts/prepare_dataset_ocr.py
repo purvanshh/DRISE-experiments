@@ -17,7 +17,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
@@ -25,7 +24,6 @@ if str(SRC_DIR) not in sys.path:
 
 from document_intelligence_engine.data.annotation_loader import load_annotations
 from ingestion.pipeline import process_document_with_metadata
-
 
 DEFAULT_DATASETS = (
     "data/annotations/train.jsonl",

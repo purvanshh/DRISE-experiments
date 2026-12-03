@@ -3,13 +3,13 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import httpx
 
 from document_intelligence_engine.testing import ResourceMonitor, write_json_report
-
 
 Validator = Callable[[int, dict[str, Any]], tuple[bool, list[str]]]
 
