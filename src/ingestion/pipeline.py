@@ -25,6 +25,7 @@ def process_document(file_path: str) -> list[dict[str, Any]]:
 def process_document_with_metadata(file_path: str, debug: bool = False) -> dict[str, Any]:
     settings = get_settings()
     started_at = time.perf_counter()
+    first_page_image = None
     resolved_path = Path(file_path).expanduser().resolve()
     logger.info("file_received", extra={"file_path": str(resolved_path), "stage": "validation"})
 
@@ -73,6 +74,10 @@ def process_document_with_metadata(file_path: str, debug: bool = False) -> dict[
             start=batch_start + 1,
         ):
             aligned_tokens = align_tokens_with_boxes(raw_tokens, processed_image.size)
+            if offset == 1:
+                # Token boxes are normalized against this image; LayoutLMv3 also
+                # needs its pixels for the visual embedding.
+                first_page_image = processed_image.convert("RGB").copy()
             page_stats.append(
                 {
                     "page_number": offset,
@@ -133,6 +138,7 @@ def process_document_with_metadata(file_path: str, debug: bool = False) -> dict[
     return {
         "file_path": str(validated_path),
         "page_count": len(page_stats),
+        "first_page_image": first_page_image,
         "ocr_tokens": structured_output,
         "page_stats": page_stats,
         "timing": {

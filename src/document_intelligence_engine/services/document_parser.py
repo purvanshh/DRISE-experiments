@@ -38,7 +38,12 @@ class DocumentParserService:
         ocr_result = process_document_with_metadata(str(file_path), debug=debug)
         model_started_at = time.perf_counter()
         prediction_method = self._model_service.predict if use_layout else self._model_service.predict_text_only
-        raw_predictions = prediction_method(ocr_result["ocr_tokens"])
+        # Ingestion normalizes boxes to 0-1000. Multi-page documents share one
+        # model pass, so a single page image only applies to 1-page documents.
+        page_image = ocr_result.get("first_page_image") if ocr_result.get("page_count") == 1 else None
+        raw_predictions = prediction_method(
+            ocr_result["ocr_tokens"], page_image=page_image, boxes_normalized=True
+        )
         model_duration_ms = _elapsed_ms(model_started_at)
 
         postprocessing_started_at = time.perf_counter()

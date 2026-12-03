@@ -144,6 +144,7 @@ class LayoutAwareModelService:
         self,
         ocr_tokens: list[dict[str, Any]],
         page_image: Image.Image | bytes | None = None,
+        boxes_normalized: bool = False,
     ) -> list[dict[str, Any]]:
         if not self._loaded:
             raise ModelRuntimeError("Model runtime is not loaded.")
@@ -152,7 +153,9 @@ class LayoutAwareModelService:
             return heuristic_predict(ocr_tokens, self._settings.postprocessing.field_aliases)
 
         # Real model inference
-        return self._predict_with_model(ocr_tokens, page_image=page_image, use_layout=True)
+        return self._predict_with_model(
+            ocr_tokens, page_image=page_image, use_layout=True, boxes_normalized=boxes_normalized
+        )
 
     def _predict_with_model(
         self,
@@ -160,6 +163,7 @@ class LayoutAwareModelService:
         page_image: Image.Image | bytes | None = None,
         *,
         use_layout: bool = True,
+        boxes_normalized: bool = False,
     ) -> list[dict[str, Any]]:
         """Run real LayoutLMv3 inference on OCR tokens."""
         from document_intelligence_engine.domain.contracts import (
@@ -192,7 +196,9 @@ class LayoutAwareModelService:
             )
 
         ocr_result = OCRResult(tokens=tokens, engine="pipeline", language="en")
-        prediction = self._inference_service.predict(ocr_result, page_image=page_image, use_layout=use_layout)
+        prediction = self._inference_service.predict(
+            ocr_result, page_image=page_image, use_layout=use_layout, boxes_normalized=boxes_normalized
+        )
 
         # Convert ModelPrediction to list of dicts for the postprocessing pipeline
         results = []
@@ -210,11 +216,18 @@ class LayoutAwareModelService:
             results.append(result)
         return results
 
-    def predict_text_only(self, ocr_tokens: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def predict_text_only(
+        self,
+        ocr_tokens: list[dict[str, Any]],
+        page_image: Image.Image | bytes | None = None,
+        boxes_normalized: bool = False,
+    ) -> list[dict[str, Any]]:
         """Predict without layout features (for ablation)."""
         if self._using_heuristic:
             return heuristic_predict(ocr_tokens, self._settings.postprocessing.field_aliases)
-        return self._predict_with_model(ocr_tokens, use_layout=False)
+        return self._predict_with_model(
+            ocr_tokens, page_image=page_image, use_layout=False, boxes_normalized=boxes_normalized
+        )
 
     def predict_without_postprocessing(self, ocr_tokens: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return self.predict(ocr_tokens)

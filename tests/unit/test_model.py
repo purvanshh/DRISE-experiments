@@ -78,3 +78,20 @@ def test_third_party_receipt_labels_still_remapped():
     assert svc._remap_label("B-MENU.NM") == "B-VALUE"
     assert svc._remap_label("Total_key") == "B-KEY"
     assert svc._semantic_category("Prod_item_value") == "prod_item"
+
+
+def test_normalized_boxes_are_not_rescaled():
+    """Regression: 0-1000 boxes divided by a 224 px placeholder collapsed to [1000]*4."""
+    from document_intelligence_engine.multimodal.layoutlmv3 import LayoutLMv3InferenceService as svc
+
+    boxes = [[120, 340, 480, 360], [600, 900, 990, 940]]
+
+    assert svc._to_layout_space(boxes, None, (224, 224), boxes_normalized=True) == boxes
+
+
+def test_pixel_boxes_scaled_by_page_image_size():
+    from document_intelligence_engine.multimodal.layoutlmv3 import LayoutLMv3InferenceService as svc
+
+    result = svc._to_layout_space([[100, 50, 200, 100]], object(), (1000, 500), boxes_normalized=False)
+
+    assert result == [[100, 100, 200, 200]]

@@ -109,6 +109,7 @@ class LayoutLMv3InferenceService:
         ocr_result: OCRResult,
         page_image: Image.Image | bytes | None = None,
         use_layout: bool = True,
+        boxes_normalized: bool = False,
     ) -> ModelPrediction:
         """Run inference on OCR tokens + optional page image.
 
@@ -132,9 +133,7 @@ class LayoutLMv3InferenceService:
                 return ModelPrediction(
                     labels=[], confidences=[], entities={}, model_name=self._settings.model.layoutlmv3_model_name,
                 )
-            # Normalize bboxes to 0-1000 range
-            img_width, img_height = image.size
-            normalized_boxes = [self._normalize_bbox(b, img_width, img_height) for b in boxes]
+            normalized_boxes = self._to_layout_space(boxes, page_image, image.size, boxes_normalized)
             if not use_layout:
                 normalized_boxes = [[0, 0, 0, 0] for _ in normalized_boxes]
 
@@ -197,6 +196,30 @@ class LayoutLMv3InferenceService:
             words.append(token.text)
             boxes.append([token.bbox.x0, token.bbox.y0, token.bbox.x1, token.bbox.y1])
         return words, boxes
+
+    @classmethod
+    def _to_layout_space(
+        cls,
+        boxes: list[list[int]],
+        page_image: Image.Image | bytes | None,
+        image_size: tuple[int, int],
+        boxes_normalized: bool,
+    ) -> list[list[int]]:
+        """Map token boxes into LayoutLMv3's 0-1000 coordinate space.
+
+        Boxes already in that space must not be scaled again: dividing 0-1000
+        coordinates by a 224 px placeholder image clamped nearly every box to
+        [1000, 1000, 1000, 1000], silently discarding all layout information.
+        """
+        if boxes_normalized:
+            return [[max(0, min(1000, int(v))) for v in box] for box in boxes]
+        if page_image is not None:
+            width, height = image_size
+        else:
+            # Pixel boxes without their page: use the token extent as the page.
+            width = max((box[2] for box in boxes), default=0)
+            height = max((box[3] for box in boxes), default=0)
+        return [cls._normalize_bbox(box, width, height) for box in boxes]
 
     @staticmethod
     def _normalize_bbox(box: list[int], width: int, height: int) -> list[int]:
