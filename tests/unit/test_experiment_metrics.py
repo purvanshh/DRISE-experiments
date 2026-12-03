@@ -205,3 +205,17 @@ def test_mcnemar_test_counts_disagreements():
     assert result["a_only"] == 1
     assert result["b_only"] == 1
     assert 0.0 <= float(result["p_value"]) <= 1.0
+
+
+def test_mcnemar_identical_systems_are_not_significant():
+    result = mcnemar_test([True, False, True], [True, False, True])
+
+    assert result["p_value"] == 1.0
+    assert result["statistic"] == 0.0
+
+
+def test_mcnemar_matches_exact_binomial():
+    correct_a = [True] * 3 + [False] * 10
+    correct_b = [False] * 3 + [True] * 10
+
+    assert mcnemar_test(correct_a, correct_b)["p_value"] == 0.092285
