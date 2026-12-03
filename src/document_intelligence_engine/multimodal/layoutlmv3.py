@@ -8,7 +8,7 @@ from pathlib import Path
 
 import torch
 from PIL import Image
-from transformers import LayoutLMv3ForTokenClassification, LayoutLMv3Processor
+from transformers import AutoConfig, LayoutLMv3ForTokenClassification, LayoutLMv3Processor
 
 from document_intelligence_engine.core.config import get_settings
 from document_intelligence_engine.core.errors import ModelInferenceError
@@ -18,6 +18,8 @@ from document_intelligence_engine.multimodal.labels import ID2LABEL, LABEL2ID
 
 logger = get_logger(__name__)
 INVOICE_MODEL_NAME = "jinhybr/OCR-LayoutLMv3-Invoice"
+BASE_MODEL_NAME = "microsoft/layoutlmv3-base"
+_ONNX_INPUTS = ("input_ids", "attention_mask", "bbox", "pixel_values")
 
 
 class LayoutLMv3InferenceService:
@@ -33,6 +35,7 @@ class LayoutLMv3InferenceService:
         self._checkpoint_path = checkpoint_path
         self._model: LayoutLMv3ForTokenClassification | None = None
         self._processor: LayoutLMv3Processor | None = None
+        self._session = None  # onnxruntime.InferenceSession when model.backend == "onnx"
         self._model_id2label: dict[int, str] = {}
         self._loaded = False
 
@@ -41,25 +44,28 @@ class LayoutLMv3InferenceService:
         return self._loaded
 
     def load(self) -> None:
-        """Load a local checkpoint or the published invoice checkpoint."""
-        model_source = str(self._checkpoint_path or self._settings.model.layoutlmv3_model_name or INVOICE_MODEL_NAME)
+        """Load the model from a local checkpoint folder or a Hugging Face Hub repo id."""
+        model_source = str(
+            self._checkpoint_path or self._settings.model.layoutlmv3_model_name or INVOICE_MODEL_NAME
+        )
+        revision = self._settings.model.revision or None
         try:
-            logger.info("loading_layoutlmv3", extra={"source": model_source})
+            logger.info("loading_layoutlmv3", extra={"source": model_source, "revision": revision})
+            local = Path(model_source).expanduser()
+            source = str(local) if local.exists() else model_source
+            hub_kwargs = {} if local.exists() else {"revision": revision}
 
-            local_source = Path(model_source).expanduser()
-            if local_source.exists():
-                # Local fine-tuned checkpoint: use the safe loader so a missing
-                # preprocessor_config.json (transformers 5.x-style checkpoint on
-                # a transformers 4.x runtime) falls back to the base processor
-                # instead of crashing.
-                self._load_local_checkpoint(local_source)
+            if self._settings.model.backend == "onnx":
+                self._session = self._load_onnx_session(source, local.exists(), revision)
+                config = AutoConfig.from_pretrained(source, **hub_kwargs)
             else:
-                self._load_published_model(model_source)
+                self._model = LayoutLMv3ForTokenClassification.from_pretrained(source, **hub_kwargs)
+                self._model.to(self._device)
+                self._model.eval()
+                config = self._model.config
+            self._processor = self._load_processor(source, hub_kwargs)
 
-            self._model_id2label = {
-                int(label_id): label for label_id, label in self._model.config.id2label.items()
-            }
-
+            self._model_id2label = {int(label_id): label for label_id, label in config.id2label.items()}
             self._loaded = True
             logger.info(
                 "layoutlmv3_loaded",
@@ -68,60 +74,34 @@ class LayoutLMv3InferenceService:
         except Exception as exc:
             raise ModelInferenceError(f"Failed to load LayoutLMv3: {exc}") from exc
 
-    def _load_local_checkpoint(self, local_source: Path) -> None:
-        """Load a local checkpoint via the project's safe loader when available.
+    def _load_onnx_session(self, source: str, is_local: bool, revision: str | None):
+        """Create an onnxruntime session for ``model.onnx_file`` inside the model source."""
+        import onnxruntime as ort
 
-        The safe loader (inference_cord_finetuned.load_model) handles
-        checkpoints that only ship ``processor_config.json`` by falling back to
-        the base LayoutLMv3 processor. If the module is not importable (e.g. the
-        repo root is not on sys.path), replicate the same fallback inline.
+        onnx_file = self._settings.model.onnx_file
+        if is_local:
+            onnx_path = str(Path(source) / onnx_file)
+        else:
+            from huggingface_hub import hf_hub_download
+
+            onnx_path = hf_hub_download(source, onnx_file, revision=revision)
+        options = ort.SessionOptions()
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        return ort.InferenceSession(onnx_path, options, providers=["CPUExecutionProvider"])
+
+    @staticmethod
+    def _load_processor(source: str, hub_kwargs: dict[str, str | None]) -> LayoutLMv3Processor:
+        """Load the checkpoint's processor, falling back to the base model's.
+
+        Some fine-tuned checkpoints ship weights only; the base LayoutLMv3
+        processor is identical apart from the label config, so it is a safe
+        fallback.
         """
         try:
-            from inference_cord_finetuned import load_model  # type: ignore
-
-            self._model, self._processor, self._device = load_model(
-                str(local_source),
-                device=str(self._device),
-            )
-            self._model.eval()
-            return
-        except ImportError:
-            pass
-
-        # Inline fallback (identical behaviour to the safe loader).
-        self._model = LayoutLMv3ForTokenClassification.from_pretrained(
-            str(local_source),
-            local_files_only=False,
-        )
-        self._model.to(self._device)
-        self._model.eval()
-        if (local_source / "preprocessor_config.json").exists():
-            self._processor = LayoutLMv3Processor.from_pretrained(
-                str(local_source),
-                apply_ocr=False,
-                local_files_only=False,
-            )
-        else:
-            self._processor = LayoutLMv3Processor.from_pretrained(
-                "microsoft/layoutlmv3-base",
-                apply_ocr=False,
-                local_files_only=False,
-            )
-
-    def _load_published_model(self, model_source: str) -> None:
-        """Load a published (hub) LayoutLMv3 checkpoint."""
-        self._model = LayoutLMv3ForTokenClassification.from_pretrained(
-            model_source,
-            local_files_only=False,
-        )
-        self._model.to(self._device)
-        self._model.eval()
-
-        self._processor = LayoutLMv3Processor.from_pretrained(
-            model_source,
-            apply_ocr=False,
-            local_files_only=False,
-        )
+            return LayoutLMv3Processor.from_pretrained(source, apply_ocr=False, **hub_kwargs)
+        except (OSError, ValueError) as exc:
+            logger.warning("processor_fallback_to_base", extra={"source": source, "error": str(exc)})
+            return LayoutLMv3Processor.from_pretrained(BASE_MODEL_NAME, apply_ocr=False)
 
     @torch.no_grad()
     def predict(
@@ -140,7 +120,7 @@ class LayoutLMv3InferenceService:
         Returns:
             ModelPrediction with real BIO labels and softmax confidences.
         """
-        if not self._loaded or self._model is None or self._processor is None:
+        if not self._loaded or self._processor is None:
             raise ModelInferenceError("LayoutLMv3 model is not loaded.")
 
         try:
@@ -168,29 +148,21 @@ class LayoutLMv3InferenceService:
                 return_tensors="pt",
             )
 
-            # Move to device
-            encoding = {k: v.to(self._device) for k, v in encoding.items()}
+            # Word alignment must be read from the BatchEncoding before it is
+            # turned into a plain dict of tensors.
+            word_ids_list = encoding.word_ids(batch_index=0)
 
-            # Forward pass
-            outputs = self._model(**encoding)
-            logits = outputs.logits  # (1, seq_len, num_labels)
+            if self._session is not None:
+                feed = {name: encoding[name].numpy() for name in _ONNX_INPUTS}
+                logits = torch.from_numpy(self._session.run(["logits"], feed)[0])
+            else:
+                encoding = {k: v.to(self._device) for k, v in encoding.items()}
+                logits = self._model(**encoding).logits  # (1, seq_len, num_labels)
 
             # Softmax confidences
             probs = torch.softmax(logits, dim=-1)  # (1, seq_len, num_labels)
             pred_ids = torch.argmax(logits, dim=-1).squeeze(0)  # (seq_len,)
             max_probs = probs.squeeze(0).gather(1, pred_ids.unsqueeze(1)).squeeze(1)  # (seq_len,)
-
-            # Map back to word-level labels
-            word_ids = encoding.get("word_ids", None)
-            if word_ids is None:
-                # Fallback: use the processor's encoding to get word_ids
-                word_ids_list = self._processor(
-                    image, words, boxes=normalized_boxes,
-                    max_length=self._settings.model.max_sequence_length,
-                    padding="max_length", truncation=True,
-                ).word_ids(batch_index=0)
-            else:
-                word_ids_list = word_ids
 
             labels, confidences, categories = self._aggregate_word_predictions(
                 pred_ids.cpu(), max_probs.cpu(), word_ids_list, len(words),

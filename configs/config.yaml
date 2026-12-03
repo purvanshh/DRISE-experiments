@@ -46,13 +46,15 @@ ocr:
   tesseract_cmd: null
 
 model:
-  layoutlmv3_model_name: jinhybr/OCR-LayoutLMv3-Invoice
+  # Hugging Face Hub repo id (or a local folder). Override a local checkpoint
+  # with DIE_MODEL__CHECKPOINT_PATH.
+  layoutlmv3_model_name: purvanshh/drise-layoutlmv3-cord-funsd
   version: 0.1.0
   revision: main
   device: cpu
   max_sequence_length: 512
   batch_size: 4
-  checkpoint_path: Drise Cord Fine-tuned Checkpoint
+  checkpoint_path: null
   startup_validate_checkpoint: false
   cpu_fallback: true
   use_heuristic_fallback: false

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field, field_validator
@@ -64,6 +64,8 @@ class ModelConfig(BaseModel):
     max_sequence_length: int
     batch_size: int
     checkpoint_path: str | None = None
+    backend: Literal["torch", "onnx"] = "torch"
+    onnx_file: str = "onnx/model_int8.onnx"
     startup_validate_checkpoint: bool = False
     cpu_fallback: bool = True
     use_heuristic_fallback: bool = True
