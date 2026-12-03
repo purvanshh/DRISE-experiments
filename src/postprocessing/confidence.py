@@ -6,7 +6,6 @@ from typing import Any
 
 from document_intelligence_engine.core.logging import get_logger
 
-
 logger = get_logger(__name__)
 
 

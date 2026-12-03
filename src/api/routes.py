@@ -18,7 +18,6 @@ from api.schemas import BatchParseResponse, HealthResponse, ParseDocumentRespons
 from document_intelligence_engine import __version__
 from document_intelligence_engine.core.logging import get_logger
 
-
 logger = get_logger(__name__)
 router = APIRouter()
 

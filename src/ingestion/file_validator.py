@@ -11,7 +11,6 @@ from PIL import Image, UnidentifiedImageError
 from document_intelligence_engine.core.config import get_settings
 from ingestion.exceptions import InvalidFileError
 
-
 SUPPORTED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
 

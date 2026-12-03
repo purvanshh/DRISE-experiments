@@ -14,8 +14,12 @@ from api.routes import router
 from api.schemas import ErrorResponse
 from document_intelligence_engine.core.logging import configure_logging, get_logger
 from document_intelligence_engine.services.model_runtime import ModelRuntimeError
-from ingestion.exceptions import EmptyOCROutputError, InvalidFileError, OCRExecutionError, PDFLoadingError
-
+from ingestion.exceptions import (
+    EmptyOCROutputError,
+    InvalidFileError,
+    OCRExecutionError,
+    PDFLoadingError,
+)
 
 logger = get_logger(__name__)
 

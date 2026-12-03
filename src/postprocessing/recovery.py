@@ -6,7 +6,6 @@ import re
 from statistics import fmean
 from typing import Any
 
-
 DATE_PATTERNS = (
     re.compile(r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b"),
     re.compile(r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b"),

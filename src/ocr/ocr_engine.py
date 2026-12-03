@@ -12,14 +12,13 @@ from document_intelligence_engine.core.config import get_settings
 from document_intelligence_engine.core.logging import get_logger
 from ingestion.exceptions import OCRExecutionError
 
-
 logger = get_logger(__name__)
 
 
 class OCREngine:
     """Singleton OCR engine wrapper."""
 
-    _instance: "OCREngine | None" = None
+    _instance: OCREngine | None = None
     _lock = threading.Lock()
 
     def __init__(self, backend: Any | None = None) -> None:
@@ -27,7 +26,7 @@ class OCREngine:
         self._backend = backend or self._initialize_backend()
 
     @classmethod
-    def get_instance(cls) -> "OCREngine":
+    def get_instance(cls) -> OCREngine:
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:

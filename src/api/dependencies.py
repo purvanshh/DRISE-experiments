@@ -16,11 +16,13 @@ from fastapi import Request, UploadFile
 from document_intelligence_engine.core.config import AppSettings, get_settings
 from document_intelligence_engine.core.logging import get_logger
 from document_intelligence_engine.services.document_parser import DocumentParserService
-from document_intelligence_engine.services.model_runtime import LayoutAwareModelService, ModelRuntimeError
+from document_intelligence_engine.services.model_runtime import (
+    LayoutAwareModelService,
+    ModelRuntimeError,
+)
 from ingestion.exceptions import InvalidFileError
 from ingestion.file_validator import validate_file
 from ocr.ocr_engine import get_ocr_engine
-
 
 logger = get_logger(__name__)
 
@@ -67,7 +69,7 @@ class StagedUpload:
 @dataclass(slots=True)
 class RuntimeState:
     settings: AppSettings
-    model_service: "LayoutAwareModelService"
+    model_service: LayoutAwareModelService
     parser_service: DocumentParserService
     model_loaded: bool
     ocr_loaded: bool

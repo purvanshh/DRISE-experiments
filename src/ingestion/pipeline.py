@@ -15,7 +15,6 @@ from ocr.bbox_alignment import align_tokens_with_boxes
 from ocr.ocr_engine import get_ocr_engine
 from preprocessing.image_preprocessing import ImagePreprocessor
 
-
 logger = get_logger(__name__)
 
 
@@ -69,7 +68,7 @@ def process_document_with_metadata(file_path: str, debug: bool = False) -> dict[
         ocr_time_ms += _elapsed_ms(ocr_started_at)
 
         bbox_started_at = time.perf_counter()
-        for offset, (image, processed_image, raw_tokens) in enumerate(
+        for offset, (_image, processed_image, raw_tokens) in enumerate(
             zip(batch, processed_batch, batch_raw_tokens, strict=False),
             start=batch_start + 1,
         ):

@@ -6,7 +6,6 @@ import threading
 import time
 import uuid
 from collections import defaultdict, deque
-from typing import Deque
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,7 +14,6 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from document_intelligence_engine.core.config import get_settings
 from document_intelligence_engine.core.logging import get_logger
-
 
 logger = get_logger(__name__)
 
@@ -59,7 +57,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     """In-memory rate limiting."""
 
     _lock = threading.Lock()
-    _buckets: dict[str, Deque[float]] = defaultdict(deque)
+    _buckets: dict[str, deque[float]] = defaultdict(deque)
 
     async def dispatch(self, request: Request, call_next):
         settings = get_settings()

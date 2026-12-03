@@ -18,7 +18,6 @@ from evaluation.metrics import (
 from ingestion.pipeline import process_document
 from postprocessing.entity_grouping import group_entities
 
-
 logger = get_logger(__name__)
 
 

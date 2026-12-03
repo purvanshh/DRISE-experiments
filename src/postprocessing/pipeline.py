@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 from document_intelligence_engine.core.config import get_settings
-
 from postprocessing.confidence import apply_confidence_policy
 from postprocessing.constraints import apply_constraints as apply_constraint_rules
 from postprocessing.entity_grouping import group_entities
