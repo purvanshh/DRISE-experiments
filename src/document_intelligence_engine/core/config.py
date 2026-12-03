@@ -53,6 +53,10 @@ class OCRConfig(BaseModel):
     singleton_enabled: bool = True
     batch_size: int = 4
     paddleocr_model_dir: str | None = None
+    detection_model: str = "PP-OCRv5_mobile_det"
+    recognition_model: str = "en_PP-OCRv5_mobile_rec"
+    word_level: bool = True
+    enable_mkldnn: bool = False
     tesseract_cmd: str | None = None
 
 

@@ -43,6 +43,10 @@ ocr:
   singleton_enabled: true
   batch_size: 4
   paddleocr_model_dir: null
+  detection_model: PP-OCRv5_mobile_det
+  recognition_model: en_PP-OCRv5_mobile_rec
+  word_level: true
+  enable_mkldnn: false  # PaddlePaddle 3.x oneDNN kernels crash on x86 CPUs
   tesseract_cmd: null
 
 model:
