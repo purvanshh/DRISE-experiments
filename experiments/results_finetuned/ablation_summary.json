@@ -1,0 +1,24 @@
+[
+  {
+    "system": "drise_no_layout",
+    "field_level_f1_mean": 0.620146,
+    "exact_match_mean": 0.248756,
+    "schema_valid_mean": 1.0,
+    "hallucination_rate_mean": 0.153936,
+    "delta_field_level_f1": -0.002588,
+    "delta_exact_match": 0.004975,
+    "delta_schema_valid": 0.0,
+    "delta_hallucination_rate": 0.010717
+  },
+  {
+    "system": "drise_no_constraints",
+    "field_level_f1_mean": 0.623568,
+    "exact_match_mean": 0.243781,
+    "schema_valid_mean": 1.0,
+    "hallucination_rate_mean": 0.142681,
+    "delta_field_level_f1": 0.000834,
+    "delta_exact_match": 0.0,
+    "delta_schema_valid": 0.0,
+    "delta_hallucination_rate": -0.000538
+  }
+]

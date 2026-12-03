@@ -1,0 +1,4 @@
+system,field_level_f1_mean,field_level_f1_std,exact_match_mean,schema_valid_mean,hallucination_rate_mean,constraint_flag_rate_mean,constraint_repair_rate_mean,latency_ms_mean,cost_usd_mean,cost_usd_total,latency_ms_total,sample_count
+drise,0.622734,0.372488,0.243781,1.0,0.143219,1.0,0.0199,163.026562,2.3e-05,0.004552,32768.339,201
+drise_no_layout,0.620146,0.372001,0.248756,1.0,0.153936,1.0,0.029851,156.923647,2.2e-05,0.004409,31541.653,201
+drise_no_constraints,0.623568,0.372466,0.243781,1.0,0.142681,0.0,0.0,165.814542,2.3e-05,0.004627,33328.723,201

@@ -1,0 +1,367 @@
+{
+  "summary": {
+    "drise": {
+      "field_level_f1": {
+        "mean": 0.622734,
+        "std": 0.372488
+      },
+      "exact_match": {
+        "mean": 0.243781,
+        "std": 0.429362
+      },
+      "schema_valid": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "hallucination_rate": {
+        "mean": 0.143219,
+        "std": 0.181034
+      },
+      "constraint_flag_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "constraint_repair_rate": {
+        "mean": 0.0199,
+        "std": 0.139658
+      },
+      "latency_ms": {
+        "mean": 163.026562,
+        "std": 9.469246
+      },
+      "cost_usd": {
+        "mean": 2.3e-05,
+        "std": 1e-06
+      },
+      "field_f1_breakdown": {
+        "date": {
+          "mean": 0.933665,
+          "std": 0.246636
+        },
+        "invoice_number": {
+          "mean": 0.9801,
+          "std": 0.139658
+        },
+        "line_items": {
+          "mean": 0.683025,
+          "std": 0.360973
+        },
+        "total_amount": {
+          "mean": 0.547264,
+          "std": 0.497761
+        },
+        "vendor": {
+          "mean": 0.9801,
+          "std": 0.139658
+        }
+      },
+      "field_f1_conditional_breakdown": {
+        "date": {
+          "mean": 0.222222,
+          "count": 3
+        },
+        "invoice_number": {
+          "mean": null,
+          "count": 0
+        },
+        "line_items": {
+          "mean": 0.736675,
+          "count": 166
+        },
+        "total_amount": {
+          "mean": 0.558376,
+          "count": 197
+        },
+        "vendor": {
+          "mean": null,
+          "count": 0
+        }
+      },
+      "exact_match_contribution": {
+        "date": {
+          "mean": 0.243781,
+          "std": 0.429362
+        },
+        "invoice_number": {
+          "mean": 0.243781,
+          "std": 0.429362
+        },
+        "line_items": {
+          "mean": 0.522388,
+          "std": 0.499499
+        },
+        "total_amount": {
+          "mean": 0.293532,
+          "std": 0.45538
+        },
+        "vendor": {
+          "mean": 0.243781,
+          "std": 0.429362
+        }
+      },
+      "total_cost_usd": 0.004552,
+      "total_latency_ms": 32768.339,
+      "sample_count": 201
+    },
+    "drise_no_layout": {
+      "field_level_f1": {
+        "mean": 0.620146,
+        "std": 0.372001
+      },
+      "exact_match": {
+        "mean": 0.248756,
+        "std": 0.432292
+      },
+      "schema_valid": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "hallucination_rate": {
+        "mean": 0.153936,
+        "std": 0.175648
+      },
+      "constraint_flag_rate": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "constraint_repair_rate": {
+        "mean": 0.029851,
+        "std": 0.170175
+      },
+      "latency_ms": {
+        "mean": 156.923647,
+        "std": 3.973106
+      },
+      "cost_usd": {
+        "mean": 2.2e-05,
+        "std": 1e-06
+      },
+      "field_f1_breakdown": {
+        "date": {
+          "mean": 0.933665,
+          "std": 0.246636
+        },
+        "invoice_number": {
+          "mean": 0.9801,
+          "std": 0.139658
+        },
+        "line_items": {
+          "mean": 0.683025,
+          "std": 0.360973
+        },
+        "total_amount": {
+          "mean": 0.517413,
+          "std": 0.499697
+        },
+        "vendor": {
+          "mean": 0.9801,
+          "std": 0.139658
+        }
+      },
+      "field_f1_conditional_breakdown": {
+        "date": {
+          "mean": 0.222222,
+          "count": 3
+        },
+        "invoice_number": {
+          "mean": null,
+          "count": 0
+        },
+        "line_items": {
+          "mean": 0.736675,
+          "count": 166
+        },
+        "total_amount": {
+          "mean": 0.527919,
+          "count": 197
+        },
+        "vendor": {
+          "mean": null,
+          "count": 0
+        }
+      },
+      "exact_match_contribution": {
+        "date": {
+          "mean": 0.248756,
+          "std": 0.432292
+        },
+        "invoice_number": {
+          "mean": 0.248756,
+          "std": 0.432292
+        },
+        "line_items": {
+          "mean": 0.492537,
+          "std": 0.499944
+        },
+        "total_amount": {
+          "mean": 0.293532,
+          "std": 0.45538
+        },
+        "vendor": {
+          "mean": 0.248756,
+          "std": 0.432292
+        }
+      },
+      "total_cost_usd": 0.004409,
+      "total_latency_ms": 31541.653,
+      "sample_count": 201
+    },
+    "drise_no_constraints": {
+      "field_level_f1": {
+        "mean": 0.623568,
+        "std": 0.372466
+      },
+      "exact_match": {
+        "mean": 0.243781,
+        "std": 0.429362
+      },
+      "schema_valid": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "hallucination_rate": {
+        "mean": 0.142681,
+        "std": 0.180761
+      },
+      "constraint_flag_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "constraint_repair_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "latency_ms": {
+        "mean": 165.814542,
+        "std": 6.563468
+      },
+      "cost_usd": {
+        "mean": 2.3e-05,
+        "std": 1e-06
+      },
+      "field_f1_breakdown": {
+        "date": {
+          "mean": 0.933665,
+          "std": 0.246636
+        },
+        "invoice_number": {
+          "mean": 0.9801,
+          "std": 0.139658
+        },
+        "line_items": {
+          "mean": 0.684039,
+          "std": 0.360959
+        },
+        "total_amount": {
+          "mean": 0.547264,
+          "std": 0.497761
+        },
+        "vendor": {
+          "mean": 0.9801,
+          "std": 0.139658
+        }
+      },
+      "field_f1_conditional_breakdown": {
+        "date": {
+          "mean": 0.222222,
+          "count": 3
+        },
+        "invoice_number": {
+          "mean": null,
+          "count": 0
+        },
+        "line_items": {
+          "mean": 0.737903,
+          "count": 166
+        },
+        "total_amount": {
+          "mean": 0.558376,
+          "count": 197
+        },
+        "vendor": {
+          "mean": null,
+          "count": 0
+        }
+      },
+      "exact_match_contribution": {
+        "date": {
+          "mean": 0.243781,
+          "std": 0.429362
+        },
+        "invoice_number": {
+          "mean": 0.243781,
+          "std": 0.429362
+        },
+        "line_items": {
+          "mean": 0.522388,
+          "std": 0.499499
+        },
+        "total_amount": {
+          "mean": 0.293532,
+          "std": 0.45538
+        },
+        "vendor": {
+          "mean": 0.243781,
+          "std": 0.429362
+        }
+      },
+      "total_cost_usd": 0.004627,
+      "total_latency_ms": 33328.723,
+      "sample_count": 201
+    }
+  },
+  "pairwise_stats": {
+    "drise_vs_drise_no_layout": {
+      "a_only": 0,
+      "b_only": 1,
+      "statistic": 0.0,
+      "p_value": 1.0
+    },
+    "drise_vs_drise_no_constraints": {
+      "a_only": 0,
+      "b_only": 0,
+      "statistic": 0.0,
+      "p_value": 1.0
+    },
+    "drise_no_layout_vs_drise_no_constraints": {
+      "a_only": 1,
+      "b_only": 0,
+      "statistic": 0.0,
+      "p_value": 1.0
+    }
+  },
+  "ablation_summary": [
+    {
+      "system": "drise_no_layout",
+      "field_level_f1_mean": 0.620146,
+      "exact_match_mean": 0.248756,
+      "schema_valid_mean": 1.0,
+      "hallucination_rate_mean": 0.153936,
+      "delta_field_level_f1": -0.002588,
+      "delta_exact_match": 0.004975,
+      "delta_schema_valid": 0.0,
+      "delta_hallucination_rate": 0.010717
+    },
+    {
+      "system": "drise_no_constraints",
+      "field_level_f1_mean": 0.623568,
+      "exact_match_mean": 0.243781,
+      "schema_valid_mean": 1.0,
+      "hallucination_rate_mean": 0.142681,
+      "delta_field_level_f1": 0.000834,
+      "delta_exact_match": 0.0,
+      "delta_schema_valid": 0.0,
+      "delta_hallucination_rate": -0.000538
+    }
+  ],
+  "artifacts": {
+    "summary_csv": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/summary.csv",
+    "summary_json": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/summary.json",
+    "summary_markdown": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/summary.md",
+    "readme_markdown": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/README_EXPERIMENTS.md",
+    "pairwise_stats_json": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/pairwise_stats.json",
+    "ablation_summary_csv": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/ablation_summary.csv",
+    "ablation_summary_json": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/ablation_summary.json",
+    "per_field_f1_chart": "/Users/purvansh/Desktop/Projects/DRISE-experiments/experiments/results_finetuned/per_field_f1.png"
+  }
+}

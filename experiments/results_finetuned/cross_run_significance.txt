@@ -1,0 +1,4 @@
+metric keys: ['constraint_flag_rate', 'constraint_flags', 'constraint_repair_rate', 'cost_usd', 'errors', 'exact_match', 'exact_match_contribution', 'field_f1', 'field_f1_conditional', 'field_level_f1', 'hallucination_rate', 'latency_ms', 'schema_valid']
+paired McNemar on per-document exact_match
+finetuned vs heuristic_only: n=201 finetuned-only=37 heuristic_only-only=0 p=0.0
+finetuned vs published_jinhybr: n=201 finetuned-only=0 published_jinhybr-only=1 p=1.0

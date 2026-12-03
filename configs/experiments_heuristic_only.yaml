@@ -1,0 +1,24 @@
+experiment:
+  name: drise_heuristic_only
+  resume: false
+  dataset:
+    train_annotations: data/annotations/train.jsonl
+    val_annotations: data/annotations/val.jsonl
+    test_annotations: data/annotations/test.jsonl
+  systems:
+  - drise
+  drise:
+    use_layout: true
+    use_constraints: true
+    local_cost_per_hour: 0.5
+  ablation:
+    enabled: false
+    variants:
+      drise_no_layout:
+        use_layout: false
+        use_constraints: true
+      drise_no_constraints:
+        use_layout: true
+        use_constraints: false
+  output_dir: experiments/results_heuristic_only
+

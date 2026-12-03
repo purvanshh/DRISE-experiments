@@ -1,0 +1,105 @@
+{
+  "drise": {
+    "field_level_f1": {
+      "mean": 0.576232,
+      "std": 0.346635
+    },
+    "exact_match": {
+      "mean": 0.059701,
+      "std": 0.236933
+    },
+    "schema_valid": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "hallucination_rate": {
+      "mean": 0.167934,
+      "std": 0.197217
+    },
+    "constraint_flag_rate": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "constraint_repair_rate": {
+      "mean": 0.049751,
+      "std": 0.217431
+    },
+    "latency_ms": {
+      "mean": 3.204746,
+      "std": 0.492739
+    },
+    "cost_usd": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "field_f1_breakdown": {
+      "date": {
+        "mean": 0.958541,
+        "std": 0.196558
+      },
+      "invoice_number": {
+        "mean": 0.9801,
+        "std": 0.139658
+      },
+      "line_items": {
+        "mean": 0.683669,
+        "std": 0.360974
+      },
+      "total_amount": {
+        "mean": 0.169154,
+        "std": 0.374888
+      },
+      "vendor": {
+        "mean": 0.9801,
+        "std": 0.139658
+      }
+    },
+    "field_f1_conditional_breakdown": {
+      "date": {
+        "mean": 0.222222,
+        "count": 3
+      },
+      "invoice_number": {
+        "mean": null,
+        "count": 0
+      },
+      "line_items": {
+        "mean": 0.737455,
+        "count": 166
+      },
+      "total_amount": {
+        "mean": 0.172589,
+        "count": 197
+      },
+      "vendor": {
+        "mean": null,
+        "count": 0
+      }
+    },
+    "exact_match_contribution": {
+      "date": {
+        "mean": 0.059701,
+        "std": 0.236933
+      },
+      "invoice_number": {
+        "mean": 0.059701,
+        "std": 0.236933
+      },
+      "line_items": {
+        "mean": 0.149254,
+        "std": 0.356338
+      },
+      "total_amount": {
+        "mean": 0.293532,
+        "std": 0.45538
+      },
+      "vendor": {
+        "mean": 0.059701,
+        "std": 0.236933
+      }
+    },
+    "total_cost_usd": 2.7e-05,
+    "total_latency_ms": 644.154,
+    "sample_count": 201
+  }
+}
