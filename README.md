@@ -4,10 +4,11 @@
   <p><em>Layout-Aware Multimodal Document Parsing — PDF / Image → Validated Structured JSON</em></p>
 
   [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
-  [![PyTorch](https://img.shields.io/badge/PyTorch-2.6-EE4C2C.svg)](https://pytorch.org/)
+  [![PyTorch](https://img.shields.io/badge/PyTorch-2.15-EE4C2C.svg)](https://pytorch.org/)
   [![LayoutLMv3](https://img.shields.io/badge/model-LayoutLMv3-FFD21E.svg)](https://huggingface.co/microsoft/layoutlmv3-base)
-  [![Fine-tuned](https://img.shields.io/badge/fine--tuned-0.8704_F1-4EA94B.svg)](KAGGLE_TRAINING_CHRONICLE.md)
-  [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
+  [![Model](https://img.shields.io/badge/%F0%9F%A4%97_model-drise--layoutlmv3-FFD21E.svg)](https://huggingface.co/purvanshh/drise-layoutlmv3-cord-funsd)
+  [![CI](https://github.com/purvanshh/DRISE-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/purvanshh/DRISE-experiments/actions/workflows/ci.yml)
+  [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688.svg)](https://fastapi.tiangolo.com)
   [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
   [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 </div>
@@ -18,7 +19,7 @@
 
 Document extraction sits within a **$14.7B Document AI market**[^1] — every invoice, receipt, and scanned form that enters a business pipeline needs to be read, parsed, and trusted. Existing solutions force a tradeoff: OCR-only tools collapse on complex layouts, LLMs hallucinate fields and cost orders of magnitude more at scale, and template-matching breaks the moment a vendor changes their invoice format.
 
-DRISE eliminates that tradeoff. It combines a **layout-aware multimodal transformer** (LayoutLMv3) with a **deterministic post-processing pipeline** that normalizes, validates, and enforces cross-field constraints on every extraction — guaranteeing identical output for identical input with zero hallucination risk from the model layer. The system runs at **$0.000049/document** (vs $0.000152 for LLM-only), achieves **0.8704 F1** on receipt parsing after an in-domain fine-tune, and returns **100% schema-valid JSON** on every document it processes.
+DRISE eliminates that tradeoff. It combines a **layout-aware multimodal transformer** (LayoutLMv3) with a **deterministic post-processing pipeline** that normalizes, validates, and enforces cross-field constraints on every extraction — identical output for identical input, and every value traceable to an OCR token. The system runs at **$0.000049/document** (vs $0.000152 for LLM-only), reaches **0.623 field F1 / 24% exact match** on a 201-document benchmark (vs 0.486 for an LLM-only baseline), and returns **100% schema-valid JSON** on every document it processes.
 
 ### Why I built it
 
@@ -37,10 +38,10 @@ State-of-the-art models today *can* parse almost anything — but **accuracy is 
 ### The bottom line
 
 - **Cost**: `$0.000049`/document, ~**3× cheaper** than the LLM-only baseline — self-hosted, no API markup
-- **Quality**: `0.8704` F1 after a CORD + FUNSD fine-tune (`0.8576` token-level F1 on the CORD test split)
+- **Quality**: `0.623` field F1 and `24.4%` document exact match on 201 annotated documents, ahead of the LLM-only (`0.486`) and RAG+LLM (`0.504`) baselines; the model alone accounts for +18 points of exact match over the heuristics (p < 1e-10). See [Benchmark Results](#benchmark-results) for what the numbers do and don't show
 - **Trust**: `100%` schema validity, deterministic output, per-field confidence, and constraint enforcement on every document
 - **Fairness**: Benchmarked head-to-head against LLM and RAG baselines on **201 annotated documents** with statistical-significance testing (McNemar's exact test)
-- **Latency**: `349ms`/document on **CPU** (self-hosted, no API round-trip — and the latency number in the benchmark below is CPU-bound). The same model on a GPU is expected at ~`50ms`/document, since the transformer encoder dominates inference; LLM baselines show `0.33ms` only because those cells are cache-hit round-trips, not live provider latency
+- **Latency**: `349ms`/document for model + post-processing on **CPU**; ~`1.5–3s`/page end to end once PaddleOCR is included (self-hosted, no API round-trip — and the latency number in the benchmark below is CPU-bound). The same model on a GPU is expected at ~`50ms`/document, since the transformer encoder dominates inference; LLM baselines show `0.33ms` only because those cells are cache-hit round-trips, not live provider latency
 
 ---
 
@@ -85,7 +86,7 @@ Existing approaches to document extraction fall short in complementary ways:
 
 DRISE combines a **layout-aware multimodal transformer** (LayoutLMv3, which jointly encodes pixel content, text tokens, and bounding-box geometry) with a **deterministic post-processing pipeline** that groups tokens, recovers missing fields, normalizes, validates, and enforces cross-field constraints on every extraction. The result is a system that understands spatial document structure *and* guarantees identical output for identical input — no variance between runs.
 
-The extraction model is a **CORD + FUNSD fine-tuned LayoutLMv3** (5-class BIO: `O`, `B-KEY`, `I-KEY`, `B-VALUE`, `I-VALUE`) reaching **0.8704 validation F1** on the Kaggle training run and **0.8576 token-level F1** on the CORD test split — up from the `0.625` masked micro-F1 ceiling of the published `jinhybr/OCR-LayoutLMv3-Invoice` checkpoint. The full journey is chronicled in [`KAGGLE_TRAINING_CHRONICLE.md`](KAGGLE_TRAINING_CHRONICLE.md).
+The extraction model is a **CORD + FUNSD fine-tuned LayoutLMv3** (5-class BIO: `O`, `B-KEY`, `I-KEY`, `B-VALUE`, `I-VALUE`) published on the Hugging Face Hub as [`purvanshh/drise-layoutlmv3-cord-funsd`](https://huggingface.co/purvanshh/drise-layoutlmv3-cord-funsd) (PyTorch weights plus an int8 ONNX export). End to end it matches the published `jinhybr/OCR-LayoutLMv3-Invoice` checkpoint on field F1 while producing 21% fewer hallucinated fields. The training journey is chronicled in [`KAGGLE_TRAINING_CHRONICLE.md`](KAGGLE_TRAINING_CHRONICLE.md).
 
 ---
 
@@ -100,7 +101,7 @@ The extraction model is a **CORD + FUNSD fine-tuned LayoutLMv3** (5-class BIO: `
 | **Defense-in-Depth Security** | File uploads validated at extension, MIME type, and magic-byte level. Oversized files, malformed PDFs, and path-traversal attempts are rejected before processing begins |
 | **Typed Data Contracts** | `ValidatedFile`, `OCRResult`, `ModelPrediction`, `ConstraintResult` — every pipeline stage communicates through explicit Pydantic interfaces |
 | **Built-In Ablation Framework** | Controlled experiments with layout removal and constraint removal are implemented and runnable out of the box |
-| **Multi-Model Support** | Defaults to the CORD+FUNSD fine-tuned `Drise Cord Fine-tuned Checkpoint/` (5-class BIO, 0.8704 val F1), with `microsoft/layoutlmv3-base` and `jinhybr/OCR-LayoutLMv3-Invoice` as drop-in alternatives — the pipeline adapts automatically, with a safe loader for transformers-5.x-style local checkpoints |
+| **Multi-Model Support** | Defaults to the CORD+FUNSD fine-tune pulled from the Hugging Face Hub; any LayoutLMv3 token classifier (e.g. `jinhybr/OCR-LayoutLMv3-Invoice`) or local folder is a drop-in via `DIE_MODEL__LAYOUTLMV3_MODEL_NAME`. An int8 ONNX backend (`DIE_MODEL__BACKEND=onnx`) cuts the model to 127 MB for small CPU hosts |
 | **Honest Evaluation Metrics** | Conditional per-field F1 (only docs where the field exists) and per-field exact-match contribution are reported alongside the headline micro-F1, so empty-field inflation is visible |
 | **Production API** | FastAPI service with structured error mapping, per-request tracing IDs, batch parsing, health checks, and background file cleanup |
 
@@ -198,7 +199,8 @@ cd DRISE-experiments
 
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install --upgrade pip
-pip install -r requirements.txt
+pip install -r requirements.txt              # API runtime only
+pip install -r requirements-dev.txt          # + benchmarks, training, tests, ruff
 ```
 
 ### 2. Configure
@@ -219,7 +221,7 @@ DIE_POSTPROCESSING__CONSTRAINTS__AMOUNT_TOLERANCE=0.02
 ### 3. Launch the API
 
 ```bash
-uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+PYTHONPATH=src uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload   # or: scripts/start.sh
 ```
 
 Interactive documentation is available at **[http://localhost:8000/docs](http://localhost:8000/docs)**.
@@ -236,11 +238,11 @@ curl -X POST http://localhost:8000/parse-document \
 ## Docker Deployment
 
 ```bash
-# Build and start the API
+# Build and start the API (model weights and OCR models are baked into the image)
 docker compose -f docker/docker-compose.yml up --build
 
-# Include Redis for async processing
-docker compose -f docker/docker-compose.yml --profile async up
+# Benchmark runner image
+docker build --target experiments -t drise-benchmark .
 ```
 
 The service will be available at **`http://localhost:8000`**.
@@ -492,16 +494,16 @@ DRISE degrades **significantly more gracefully** under OCR corruption than the L
 
 All experiments are fully reproducible:
 
-- **Pinned dependencies**: [`requirements_lock.txt`](requirements_lock.txt) captures the exact environment used for the benchmark run.
+- **Pinned dependencies**: every package in `requirements.txt` (API), `requirements-experiments.txt` (benchmarks, training) and `requirements-dev.txt` (tests, lint) is pinned to an exact version.
 - **Fixed random seeds**: `run_experiments.py` seeds Python, NumPy, and PyTorch to `42` before every benchmark execution.
 - **Deterministic caching**: LLM responses and retrieval embeddings are cached to disk, which makes interrupted runs resumable and repeatable.
-- **Containerized benchmark image**: The repo-root [`Dockerfile`](Dockerfile) packages the benchmark runner with the locked dependency set.
+- **Containerized benchmark image**: the repo-root [`Dockerfile`](Dockerfile) has an `experiments` target for the benchmark runner (the default target is the API).
 - **Cost guardrails**: Benchmark execution aborts if cumulative LLM spend exceeds `$30.00`.
 
 ### Containerized Benchmark
 
 ```bash
-docker build -t drise-benchmark .
+docker build --target experiments -t drise-benchmark .
 docker run \
   -e DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY \
   -v "$(pwd)/data:/app/data" \
@@ -537,9 +539,11 @@ docker run \
 │   ├── raw/                       # Source PDFs and images                    [gitignored]
 │   ├── processed/                 # Intermediate processing artifacts         [gitignored]
 │   └── annotations/               # Ground-truth labels (JSONL)              [gitignored]
-├── docker/
-│   ├── Dockerfile                 # Production container
-│   └── docker-compose.yml         # Service orchestration with optional Redis
+├── Dockerfile                     # API image (default target) and benchmark image (--target experiments)
+├── docker/docker-compose.yml      # Local API container
+├── vercel.json                    # Vercel Services: web/ frontend + private API container
+├── web/                           # Demo site: static landing page + live parser in public/, Next.js API proxy routes
+├── .github/workflows/ci.yml       # Lint, unit/API/security tests, web build
 ├── experiments/
 │   ├── runs/                      # Experiment run metadata                   [gitignored]
 │   ├── artifacts/                 # Model checkpoints                         [gitignored]
@@ -571,12 +575,14 @@ docker run \
 │   └── stress/                    # Stress and failure-mode tests
 ├── scripts/                       # CLI tools, benchmarking scripts, dataset converters
 │   ├── eval_drise.py              # DRISE evaluation harness (masked F1, exact match, conditional F1)
-│   └── benchmark_cord_finetuned.py# Fine-tuned checkpoint benchmark (token F1, threshold sweep)
+│   ├── eval_token_baselines.py    # Token F1 vs trivial baselines; PyTorch vs ONNX accuracy and latency
+│   ├── export_onnx.py             # fp32 + int8 ONNX export with parity check
+│   └── prefetch_models.py         # Bakes model + OCR weights into the Docker image
 ├── run_experiments.py             # Experiment harness entry point
 ├── inference_cord_finetuned.py    # Safe loader + inference/benchmark CLI for the fine-tuned checkpoint
 ├── KAGGLE_TRAINING_CHRONICLE.md   # Full debugging chronicle of the Kaggle fine-tuning journey
-├── pyproject.toml                 # Tooling configuration (ruff, black, pytest)
-└── requirements_lock.txt          # Frozen benchmark environment
+├── pyproject.toml                 # Tooling configuration (ruff, pytest)
+└── requirements*.txt              # Runtime / experiments / dev dependencies, all pinned
 ```
 
 The split under `src/` is intentional for now: `document_intelligence_engine/` contains the newer typed orchestration and experiment framework, while the top-level `ingestion`, `ocr`, `preprocessing`, `postprocessing`, and `evaluation` packages are legacy implementation modules that are still imported by the API, scripts, and tests during the migration.
