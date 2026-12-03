@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from transformers import AutoModelForTokenClassification, AutoProcessor
 
-
 MODEL_NAME = "jinhybr/OCR-LayoutLMv3-Invoice"
 EXPECTED_LABELS = {"O", "B-KEY", "I-KEY", "B-VALUE", "I-VALUE"}
 
