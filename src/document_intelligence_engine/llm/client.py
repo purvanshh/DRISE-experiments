@@ -10,10 +10,16 @@ import time
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values
 
 
-load_dotenv()
+def _env_key(name: str) -> str | None:
+    """Read an API key from the environment, falling back to the local .env.
+
+    Reads .env without exporting it: a module-level load_dotenv() leaked every
+    DIE_* override in .env (e.g. the model name) into the whole process.
+    """
+    return os.getenv(name) or dotenv_values().get(name)
 
 
 class LLMClient:
@@ -125,7 +131,7 @@ class LLMClient:
             raise RuntimeError("The 'openai' package is required for provider-backed LLM execution.") from exc
 
         if self.backend == "nvidia":
-            api_key = self._api_key or os.getenv("NVIDIA_API_KEY")
+            api_key = self._api_key or _env_key("NVIDIA_API_KEY")
             if not api_key:
                 raise RuntimeError("NVIDIA_API_KEY is not set.")
             return OpenAI(
@@ -135,7 +141,7 @@ class LLMClient:
             )
 
         if self.backend == "deepseek":
-            api_key = self._api_key or os.getenv("DEEPSEEK_API_KEY")
+            api_key = self._api_key or _env_key("DEEPSEEK_API_KEY")
             if not api_key:
                 raise RuntimeError("DEEPSEEK_API_KEY is not set.")
             return OpenAI(
@@ -145,7 +151,7 @@ class LLMClient:
             )
 
         if self.backend in {"openai", "openai_compatible"}:
-            api_key = self._api_key or os.getenv("OPENAI_API_KEY")
+            api_key = self._api_key or _env_key("OPENAI_API_KEY")
             if not api_key:
                 raise RuntimeError("OPENAI_API_KEY is not set.")
             return OpenAI(
