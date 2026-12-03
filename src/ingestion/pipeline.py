@@ -92,6 +92,7 @@ def process_document_with_metadata(file_path: str, debug: bool = False) -> dict[
                         "text": token["text"],
                         "bbox": token["bbox"],
                         "confidence": token["confidence"],
+                        "page_number": offset,
                     }
                 )
             if debug:

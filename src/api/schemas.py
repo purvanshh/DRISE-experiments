@@ -46,9 +46,22 @@ class ResponseMetadata(BaseModel):
     )
 
 
+class DebugToken(BaseModel):
+    text: str
+    bbox: list[int] = Field(description="[x0, y0, x1, y1] normalized to 0-1000 on page 1")
+    label: str = Field(examples=["B-VALUE"])
+    confidence: float
+    page_number: int = 1
+
+
+class DebugInfo(BaseModel):
+    tokens: list[DebugToken]
+
+
 class ParseDocumentResponse(BaseModel):
     document: dict[str, Any]
     metadata: ResponseMetadata
+    debug: DebugInfo | None = Field(default=None, description="Present when ?debug=true")
 
     model_config = ConfigDict(
         json_schema_extra={

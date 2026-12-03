@@ -55,7 +55,26 @@ async def parse_document(
     return ParseDocumentResponse(
         document=document, metadata=metadata, debug=_debug_tokens(debug_info) if debug else None
     )
-    return ParseDocumentResponse(document=document, metadata=metadata)
+
+
+def _debug_tokens(debug_info: dict | None) -> dict[str, list[dict]]:
+    """Zip OCR tokens with model labels for clients that draw an overlay."""
+    if not debug_info:
+        return {"tokens": []}
+    tokens = debug_info.get("ocr_tokens", [])
+    predictions = debug_info.get("raw_predictions", [])
+    return {
+        "tokens": [
+            {
+                "text": token["text"],
+                "bbox": [int(v) for v in token["bbox"]],
+                "label": prediction.get("label", "O"),
+                "confidence": float(prediction.get("confidence", token.get("confidence", 0.0))),
+                "page_number": int(token.get("page_number", 1)),
+            }
+            for token, prediction in zip(tokens, predictions, strict=False)
+        ]
+    }
 
 
 @router.post("/parse-batch", response_model=BatchParseResponse, tags=["documents"])

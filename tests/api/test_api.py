@@ -78,3 +78,43 @@ async def test_parse_document_empty_file(api_client):
     assert response.status_code == 400
     payload = ErrorResponse.model_validate(response.json())
     assert payload.error == "Uploaded file is empty."
+
+
+async def test_failed_parse_does_not_leak_staged_upload(api_client, sample_image_bytes, monkeypatch):
+    client, app = api_client
+    upload_dir = app.state.runtime.settings.paths.upload_dir
+    before = set(upload_dir.iterdir())
+
+    def _boom(*args, **kwargs):
+        raise RuntimeError("inference failed")
+
+    monkeypatch.setattr(app.state.runtime.parser_service, "parse_file", _boom)
+    # The in-process test transport re-raises server errors instead of
+    # returning the 500 response; the cleanup is what is under test here.
+    with pytest.raises(RuntimeError):
+        await client.post(
+            "/parse-document",
+            files={"file": ("receipt.png", sample_image_bytes, "image/png")},
+        )
+
+    assert set(upload_dir.iterdir()) == before
+
+
+async def test_debug_response_includes_labelled_tokens(api_client, mock_parser_result, sample_image_bytes, monkeypatch):
+    client, app = api_client
+    result = dict(mock_parser_result)
+    result["debug"] = {
+        "ocr_tokens": [{"text": "TOTAL", "bbox": [10, 20, 30, 40], "confidence": 0.9, "page_number": 1}],
+        "raw_predictions": [{"text": "TOTAL", "label": "B-KEY", "confidence": 0.97}],
+    }
+    monkeypatch.setattr(app.state.runtime.parser_service, "parse_file", lambda file_path, debug=False: result)
+
+    response = await client.post(
+        "/parse-document?debug=true",
+        files={"file": ("sample.png", sample_image_bytes, "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["debug"]["tokens"] == [
+        {"text": "TOTAL", "bbox": [10, 20, 30, 40], "label": "B-KEY", "confidence": 0.97, "page_number": 1}
+    ]
