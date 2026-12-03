@@ -1,0 +1,91 @@
+{
+  "split": "test",
+  "documents": 100,
+  "tokens": 2358,
+  "non_o_fraction": 0.9957591178965225,
+  "model": "Drise Cord Fine-tuned Checkpoint",
+  "rows": [
+    {
+      "system": "baseline: all VALUE (B then I)",
+      "token": {
+        "precision": 0.9919423240033927,
+        "recall": 1.0,
+        "f1": 0.9959548648073238
+      },
+      "detection": {
+        "precision": 0.9957591178965225,
+        "recall": 1.0,
+        "f1": 0.997875053123672,
+        "o_token_recall": 0.0
+      }
+    },
+    {
+      "system": "baseline: all B-VALUE",
+      "token": {
+        "precision": 0.046225614927905,
+        "recall": 1.0,
+        "f1": 0.08836643696797729
+      },
+      "detection": {
+        "precision": 0.9957591178965225,
+        "recall": 1.0,
+        "f1": 0.997875053123672,
+        "o_token_recall": 0.0
+      }
+    },
+    {
+      "system": "fine-tuned (torch fp32)",
+      "token": {
+        "precision": 0.7514843087362172,
+        "recall": 1.0,
+        "f1": 0.8581113801452785
+      },
+      "detection": {
+        "precision": 0.9957591178965225,
+        "recall": 1.0,
+        "f1": 0.997875053123672,
+        "o_token_recall": 0.0
+      },
+      "latency_ms": {
+        "mean": 150.89461789175402,
+        "median": 150.7489995128708
+      }
+    },
+    {
+      "system": "fine-tuned (onnx fp32)",
+      "token": {
+        "precision": 0.7514843087362172,
+        "recall": 1.0,
+        "f1": 0.8581113801452785
+      },
+      "detection": {
+        "precision": 0.9957591178965225,
+        "recall": 1.0,
+        "f1": 0.997875053123672,
+        "o_token_recall": 0.0
+      },
+      "latency_ms": {
+        "mean": 171.8540183105506,
+        "median": 170.92591650725808
+      }
+    },
+    {
+      "system": "fine-tuned (onnx int8)",
+      "token": {
+        "precision": 0.7451229855810009,
+        "recall": 1.0,
+        "f1": 0.8539489671931957
+      },
+      "detection": {
+        "precision": 0.9957591178965225,
+        "recall": 1.0,
+        "f1": 0.997875053123672,
+        "o_token_recall": 0.0
+      },
+      "latency_ms": {
+        "mean": 161.13391957915155,
+        "median": 160.43545849970542
+      }
+    }
+  ]
+}
