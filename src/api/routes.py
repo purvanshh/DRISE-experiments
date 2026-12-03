@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Request, UploadFile
 
 from api.dependencies import (
     InvalidUploadError,
@@ -36,14 +36,17 @@ async def health(runtime: RuntimeState = Depends(get_runtime)) -> HealthResponse
 @router.post("/parse-document", response_model=ParseDocumentResponse, tags=["documents"])
 async def parse_document(
     request: Request,
-    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     debug: bool = False,
     runtime: RuntimeState = Depends(get_runtime),
 ) -> ParseDocumentResponse:
     staged_upload = await stage_upload(file, runtime.settings)
-    background_tasks.add_task(cleanup_staged_upload, staged_upload.path)
-    document, metadata, _ = await process_staged_upload(staged_upload, runtime, debug=debug)
+    try:
+        document, metadata, debug_info = await process_staged_upload(staged_upload, runtime, debug=debug)
+    finally:
+        # Clean up on failure too: a background task only runs after a
+        # successful response, so every rejected document leaked a temp dir.
+        cleanup_staged_upload(staged_upload.path)
     metadata["request_id"] = get_request_id(request)
     logger.info(
         "document_parsed",
