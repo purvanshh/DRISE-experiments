@@ -2,21 +2,15 @@ services:
   api:
     build:
       context: ..
-      dockerfile: docker/Dockerfile
+      dockerfile: Dockerfile
+      target: api
     env_file:
-      - ../.env
+      - path: ../.env
+        required: false
+    environment:
+      PORT: "8000"
     ports:
       - "8000:8000"
     volumes:
       - ../data:/app/data
       - ../experiments:/app/experiments
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-  redis:
-    image: redis:7-alpine
-    profiles: ["async"]
-    ports:
-      - "6379:6379"

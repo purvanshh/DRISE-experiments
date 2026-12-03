@@ -1,15 +1,26 @@
 .git
-.pytest_cache/
+.github
 .venv/
-__pycache__/
+venv/
+**/__pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+.env
+
+# Large local artifacts (the model is pulled from the HF Hub at build time)
+Drise Cord Fine-tuned Checkpoint/
+drise-code.zip
+*.ipynb
+*.pdf
+*.log
+onnx/
 
 data/raw/
+data/processed/
 experiments/cache/
-experiments/results/
-experiments/results_drise_only/
-experiments/results_phase6_7_combined/
-
-.mypy_cache/
-.ruff_cache/
-.DS_Store
+experiments/results*/
+web/
+deploy/
