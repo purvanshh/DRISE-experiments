@@ -6,8 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import mlflow
-
 from document_intelligence_engine.core.config import get_settings
 from document_intelligence_engine.core.logging import get_logger
 from evaluation.metrics import (
@@ -150,6 +148,8 @@ def _track_results(
     tracking_settings = settings.evaluation.tracking
     if not tracking_settings.enabled:
         return {"logged": False}
+
+    import mlflow  # optional: only needed when evaluation.tracking.enabled is true
 
     if tracking_settings.uri:
         mlflow.set_tracking_uri(tracking_settings.uri)
