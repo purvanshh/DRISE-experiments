@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from document_intelligence_engine.core.config import get_settings
@@ -36,5 +36,5 @@ class DocumentPipeline:
             constraint_flags=list(result["document"].get("_constraint_flags", [])),
             ocr_engine=get_settings().ocr.backend,
             model_name=self.parser_service.model_service.name,
-            processed_at=datetime.now(timezone.utc),
+            processed_at=datetime.now(UTC),
         )

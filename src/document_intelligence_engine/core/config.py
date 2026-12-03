@@ -10,7 +10,6 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, Field, field_validator
 
-
 ROOT_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_CONFIG_PATH = ROOT_DIR / "configs" / "config.yaml"
 ENV_PREFIX = "DIE_"

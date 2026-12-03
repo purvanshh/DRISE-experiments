@@ -222,7 +222,7 @@ class LLMClient:
         except ImportError:
             candidate = _extract_json_candidate(raw_text)
             if candidate is None:
-                raise ValueError("Could not repair invalid JSON output.")
+                raise ValueError("Could not repair invalid JSON output.") from None
             return candidate
         return repair_json(raw_text)
 

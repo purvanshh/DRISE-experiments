@@ -11,7 +11,6 @@ from PIL import Image
 from document_intelligence_engine.core.config import AppSettings
 from document_intelligence_engine.core.logging import get_logger
 
-
 logger = get_logger(__name__)
 
 
@@ -232,7 +231,7 @@ class LayoutAwareModelService:
                 if settings.model.cpu_fallback:
                     logger.warning("torch_missing_using_cpu_fallback")
                     return "cpu"
-                raise ModelRuntimeError("Torch is not installed for CUDA execution.")
+                raise ModelRuntimeError("Torch is not installed for CUDA execution.") from None
             if torch.cuda.is_available():
                 return "cuda"
             if settings.model.cpu_fallback:
@@ -264,7 +263,7 @@ def heuristic_predict(
     index = 0
     while index < len(ocr_tokens):
         matched = False
-        for alias, alias_parts in alias_sequences.items():
+        for _alias, alias_parts in alias_sequences.items():
             end_index = index + len(alias_parts)
             if end_index > len(ocr_tokens):
                 continue

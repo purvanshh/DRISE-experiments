@@ -7,8 +7,9 @@ import json
 import os
 import time
 from collections import Counter
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 try:
     import psutil
@@ -36,7 +37,7 @@ class ResourceMonitor:
         self._running = False
         self._samples: list[dict[str, float | int]] = []
 
-    async def __aenter__(self) -> "ResourceMonitor":
+    async def __aenter__(self) -> ResourceMonitor:
         self.start()
         return self
 
@@ -151,7 +152,7 @@ async def run_concurrent_requests(
                         "error": None,
                     }
                 )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 results.append(
                     {
                         "request_index": request_index,

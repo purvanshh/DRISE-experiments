@@ -17,7 +17,6 @@ from ..llm.prompts import (
 )
 from .base import BasePipeline
 
-
 EXPECTED_FIELDS = ("invoice_number", "date", "vendor", "total_amount", "line_items")
 
 

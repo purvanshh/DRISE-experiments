@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from seqeval.metrics import f1_score as seqeval_f1
 from seqeval.metrics import classification_report
+from seqeval.metrics import f1_score as seqeval_f1
 from transformers import (
     LayoutLMv3ForTokenClassification,
     LayoutLMv3Processor,
@@ -235,10 +235,10 @@ class LayoutLMv3Trainer:
             logits = outputs.logits  # (batch, seq_len, num_labels)
             predictions = torch.argmax(logits, dim=-1)  # (batch, seq_len)
 
-            for pred_seq, label_seq in zip(predictions, batch["labels"]):
+            for pred_seq, label_seq in zip(predictions, batch["labels"], strict=False):
                 pred_labels: list[str] = []
                 true_labels: list[str] = []
-                for pred_id, label_id in zip(pred_seq, label_seq):
+                for pred_id, label_id in zip(pred_seq, label_seq, strict=False):
                     if label_id.item() == -100:
                         continue
                     pred_labels.append(ID2LABEL.get(pred_id.item(), "O"))

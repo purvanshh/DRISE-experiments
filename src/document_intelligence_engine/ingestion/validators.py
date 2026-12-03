@@ -15,7 +15,6 @@ from document_intelligence_engine.core.config import get_settings
 from document_intelligence_engine.core.errors import InvalidInputError
 from document_intelligence_engine.domain.contracts import ValidatedFile
 
-
 MAGIC_NUMBERS = {
     ".pdf": [b"%PDF-"],
     ".png": [b"\x89PNG\r\n\x1a\n"],

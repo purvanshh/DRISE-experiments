@@ -8,19 +8,17 @@ import re
 import time
 from typing import Any
 
-from ..llm.client import LLMClient
-from ..llm.client import _extract_json_candidate
+from ..domain.experiment_models import ExtractionOutput, ProcessedDocument
+from ..llm.client import LLMClient, _extract_json_candidate
 from ..llm.prompts import (
     EXTRACTION_SYSTEM_PROMPT,
     FIELD_EXTRACTION_TEMPLATE,
     STRICT_EXTRACTION_SYSTEM_PROMPT,
     STRICT_FIELD_EXTRACTION_TEMPLATE,
 )
-from ..domain.experiment_models import ExtractionOutput, ProcessedDocument
 from ..retrieval.embedder import Embedder
 from ..retrieval.retriever import DocumentRetriever
 from .base import BasePipeline
-
 
 FIELD_QUERIES = {
     "invoice_number": "invoice number identifier",

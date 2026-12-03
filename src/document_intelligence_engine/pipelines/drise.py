@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
-import re
 from typing import Any
 
 from PIL import Image
 
 from document_intelligence_engine.core.config import get_settings
-from document_intelligence_engine.domain.experiment_models import ExtractionOutput, ProcessedDocument
+from document_intelligence_engine.domain.experiment_models import (
+    ExtractionOutput,
+    ProcessedDocument,
+)
 from document_intelligence_engine.pipelines.base import BasePipeline
-from document_intelligence_engine.services.document_parser import build_confidence_summary, derive_warnings
-from document_intelligence_engine.services.document_parser import DocumentParserService
+from document_intelligence_engine.services.document_parser import (
+    DocumentParserService,
+    build_confidence_summary,
+    derive_warnings,
+)
 from document_intelligence_engine.services.model_runtime import LayoutAwareModelService
 from postprocessing.pipeline import postprocess_predictions
-
 
 REQUIRED_FIELDS = ("invoice_number", "date", "vendor", "total_amount", "line_items")
 

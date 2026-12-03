@@ -8,7 +8,6 @@ from document_intelligence_engine.api.schemas.documents import DocumentParseResp
 from document_intelligence_engine.ingestion.validators import validate_upload
 from document_intelligence_engine.services.pipeline import DocumentPipeline
 
-
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
 
 

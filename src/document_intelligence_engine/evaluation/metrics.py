@@ -6,12 +6,12 @@ and field-level accuracy computations.
 
 from __future__ import annotations
 
-from difflib import SequenceMatcher
-from datetime import datetime
-from decimal import Decimal
 import json
 import re
 from collections import Counter
+from datetime import datetime
+from decimal import Decimal
+from difflib import SequenceMatcher
 from typing import Any
 
 from dateutil import parser as date_parser

@@ -8,7 +8,11 @@ import fitz
 from PIL import Image
 
 from document_intelligence_engine.core.config import get_settings
-from document_intelligence_engine.domain.contracts import IngestedPage, StoredDocument, ValidatedFile
+from document_intelligence_engine.domain.contracts import (
+    IngestedPage,
+    StoredDocument,
+    ValidatedFile,
+)
 
 
 def persist_validated_file(document: ValidatedFile) -> StoredDocument:

@@ -7,7 +7,6 @@ from fastapi import APIRouter
 from document_intelligence_engine.api.schemas.health import HealthResponse
 from document_intelligence_engine.core.config import get_settings
 
-
 router = APIRouter(tags=["health"])
 
 

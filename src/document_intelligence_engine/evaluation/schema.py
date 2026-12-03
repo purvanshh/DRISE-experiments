@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 LINE_ITEM_SCHEMA = {
     "type": "object",
     "properties": {

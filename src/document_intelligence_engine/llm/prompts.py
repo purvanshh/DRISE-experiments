@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 DEFAULT_EXTRACTION_SCHEMA = """{
   "invoice_number": string | null,
   "date": "YYYY-MM-DD" | null,
